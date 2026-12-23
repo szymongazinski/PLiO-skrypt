@@ -260,13 +260,59 @@ $3x_1-2x_2=8-t$ maleje.
 
 \section{Metoda graficzna}
 
-W jednym wymiarze zaznaczamy na osi część wspólną przedziałów
-wyznaczonych przez ograniczenia. W dwóch wymiarach przecinamy
-półpłaszczyzny. Dla $c\ne0$ proste $cx=z$ są prostopadłe do gradientu
-$c^T$. Przesuwając taką prostą w kierunku gradientu, zwiększamy $z$,
-gdyż $c(x+tc^T)=cx+t\|c\|^2$. Jeżeli istnieje maksimum, szukamy
-ostatniego położenia prostej, w którym przecina ona zbiór dopuszczalny.
+W dwóch wymiarach nierówność $a_1x_1+a_2x_2\le b$ dla $(a_1,a_2)\ne(0,0)$
+wyznacza półpłaszczyznę. Przecinając półpłaszczyzny wyznaczone przez
+poszczególne ograniczenia, otrzymujemy zbiór dopuszczalny~$D$.
 
+Rozważmy funkcję celu $f(x)=cx=c_1x_1+c_2x_2$, gdzie $c\ne0$.
+Ustalmy wartość $z$ funkcji celu. Wszystkie punkty, w których funkcja
+przyjmuje tę wartość, spełniają równanie
+\[
+ c_1x_1+c_2x_2=z.
+\]
+Równanie to opisuje prostą, którą nazywamy \emph{poziomicą funkcji celu}.
+Zmieniając $z$, otrzymujemy rodzinę prostych równoległych.
+
+\medskip
+\noindent\textbf{Dlaczego poziomice są prostopadłe do gradientu?}
+\par\nobreak
+Gradient funkcji celu jest równy
+\[
+ \nabla f(x)=\begin{pmatrix}c_1\\c_2\end{pmatrix}=c^T.
+\]
+Weźmy dowolne dwa różne punkty $x,y$ należące do tej samej poziomicy.
+Wówczas $cx=cy=z$, a zatem
+\[
+ c(y-x)=0.
+\]
+Wektor $y-x$ jest wektorem kierunkowym tej prostej. Ponieważ jego
+iloczyn skalarny z gradientem jest równy zeru, każda poziomica jest
+prostopadła do gradientu funkcji celu.
+
+\medskip
+\noindent\textbf{W którą stronę należy przesuwać poziomicę?}
+\par\nobreak
+Niech $x$ będzie dowolnym punktem poziomicy o wartości $z$. Przesuńmy
+go w kierunku gradientu o wektor $tc^T$, gdzie $t>0$. Otrzymujemy
+\[
+ \begin{aligned}
+ f(x+tc^T)&=c(x+tc^T)\\
+          &=cx+tcc^T\\
+          &=z+t(c_1^2+c_2^2)>z.
+ \end{aligned}
+\]
+Przyrost $t(c_1^2+c_2^2)$ jest taki sam dla każdego punktu prostej.
+Przesuwając więc całą poziomicę w kierunku gradientu, otrzymujemy
+równoległą do niej poziomicę o większej wartości funkcji celu.
+
+W zadaniu maksymalizacji szukamy ostatniego położenia poziomicy,
+w którym ma ona jeszcze punkt wspólny ze zbiorem dopuszczalnym.
+Wszystkie punkty tego przecięcia są rozwiązaniami optymalnymi.
+Jeżeli poziomicę można przesuwać dowolnie daleko w kierunku gradientu,
+zachowując jej przecięcie ze zbiorem dopuszczalnym, to funkcja celu
+jest nieograniczona z góry.
+
+\begin{samepage}
 \begin{przyklad}\label{przyklad:graficzna}
 Rozważmy zadanie
 \[
@@ -281,9 +327,17 @@ Rozważmy zadanie
 \begin{center}
   \input{../grafika/metoda-graficzna.tikz}
 \end{center}
-Szare pole jest zbiorem $D$. Strzałka wskazuje kierunek najszybszego
-wzrostu wartości celu, a pogrubiona krawędź leży na ostatniej osiągalnej
-poziomicy. Z trzeciej nierówności mamy $4x_1+2x_2\le20$.
+Szare pole jest zbiorem $D$. Poziomice mają równania $x_2=z/2-2x_1$.
+Strzałka przedstawia gradient $(4,2)^T$. Jeśli przesuniemy poziomicę
+o $\tfrac{3}{10}$ długości strzałki w jej kierunku, wartość celu wzrośnie o
+\[
+ \tfrac{3}{10}(4^2+2^2)=6.
+\]
+Po jednym takim przesunięciu przechodzimy z przerywanej poziomicy
+$z=8$ na drugą, $z=14$, a po kolejnym na prostą $z=20$.
+
+Dlaczego na niej się zatrzymujemy? Z trzeciej nierówności mamy
+$4x_1+2x_2=2(2x_1+x_2)\le20$.
 Wszystkie punkty dopuszczalne na prostej $x_2=10-2x_1$ realizują
 więc maksimum. Podstawiając ten wzór do dwóch pierwszych ograniczeń,
 dostajemy $7x_1\le34$ oraz $x_1\ge3/2$. Na całym tym przedziale obie
@@ -293,5 +347,7 @@ o końcach
   A=\left(\tfrac32,7\right),\qquad
   B=\left(\tfrac{34}7,\tfrac27\right).
 \]
+Na rysunku odcinek $AB$ zaznaczono pogrubioną linią.
 Wartość optymalna jest jedna, choć realizuje ją nieskończenie wiele planów.
 \end{przyklad}
+\end{samepage}

@@ -10,12 +10,15 @@
   \node[below left] at (0,0) {$0$};
   \draw (0,7)--(6.6,7) node[right] {$x_2=7$};
   \draw (4,0)--(7,1) node[right] {$x_1-3x_2=4$};
+  \foreach \z in {8,14}
+    \draw[semithick,dashed] (0,{\z/2})--({\z/4},0)
+      node[pos=.40,sloped,above=2pt,fill=black!10,inner sep=1pt] {$z=\z$};
   \draw (0,10)--(5,0);
   \draw[very thick] (1.5,7)--({34/7},{2/7});
   \draw (2.7,4.6)--(3.35,5.25)--(3.7,5.25)
-    node[right,fill=white,inner sep=2pt] {$2x_1+x_2=10$};
+    node[right,fill=white,inner sep=2pt] {$2x_1+x_2=10\quad(z=20)$};
   \draw[->,thick] (0,0)--(4,2) node[above right=4pt,fill=white,inner sep=1pt] {$\nabla f=(4,2)^T$};
-  \node at (1.5,3.5) {$D$};
+  \node at (.55,4.7) {$D$};
   \fill (1.5,7) circle(2pt) node[above right] {$A$};
   \fill ({34/7},{2/7}) circle(2pt) node[above right=2pt] {$B$};
 \end{tikzpicture}
