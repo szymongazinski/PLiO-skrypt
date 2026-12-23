@@ -1,0 +1,28 @@
+\documentclass[12pt,a4paper,oneside]{report}
+\input{preambula}
+
+\begin{document}
+\hypersetup{pageanchor=false}
+\input{strony/tytulowe}
+\pagenumbering{roman}
+\hypersetup{pageanchor=true}
+\pdfbookmark[0]{Spis treści}{spis-tresci}
+\begingroup
+  \linespread{1}\selectfont
+  \tableofcontents
+\endgroup
+\clearpage
+\pagenumbering{arabic}
+\pagestyle{plain}
+
+\input{rozdzialy/01-programowanie}
+\input{rozdzialy/02-sympleks}
+\input{rozdzialy/03-dualnosc}
+\input{rozdzialy/04-calkowitoliczbowe}
+\addtocontents{toc}{\protect\newpage}
+\input{rozdzialy/05-modele}
+\input{rozdzialy/06-gry}
+\input{rozdzialy/07-optymalizacja}
+\input{rozdzialy/07-metody}
+\input{strony/organizacja}
+\end{document}

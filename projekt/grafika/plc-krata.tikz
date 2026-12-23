@@ -1,0 +1,28 @@
+\begin{tikzpicture}[x=1.6cm,y=1.36cm,>=stealth,font=\small]
+  \coordinate (P) at ({84/29},{105/29});
+  \coordinate (M) at ({24/7},3);
+  \coordinate (C) at (6,0);
+  \fill[black!8] (0,0)--(P)--(C)--cycle;
+  \foreach \i in {1,...,6}
+    \draw[thin,densely dotted,black!50] (\i,0)--(\i,4);
+  \foreach \i in {1,...,4}
+    \draw[thin,densely dotted,black!50] (0,\i)--(6,\i);
+  \draw[->] (-.15,0)--(6.6,0) node[right] {$x_1$};
+  \draw[->] (0,-.18)--(0,4.35) node[above] {$x_2$};
+  \node[below left] at (0,0) {$0$};
+  \foreach \i in {1,...,6}
+    \draw (\i,.04)--(\i,-.04) node[below] {$\i$};
+  \foreach \i in {1,...,4}
+    \draw (.03,\i)--(-.03,\i) node[left] {$\i$};
+  \draw[thick] (0,0)--(P)--(C)--cycle;
+  \draw[dashed] (0,3)--(M);
+  \foreach \x in {0,...,6} \fill (\x,0) circle (1.75pt);
+  \foreach \x in {1,...,5} \fill (\x,1) circle (1.75pt);
+  \foreach \x in {2,...,4} \fill (\x,2) circle (1.75pt);
+  \fill (3,3) circle (1.75pt);
+  \draw[thick,fill=white] (P) circle (2.5pt) node[above left] {$P$};
+  \draw[thick,fill=white] (M) circle (2.5pt) node[above right] {$M$};
+  \draw[thick] (C) circle (3.4pt) node[above right] {$C$};
+  \node[fill=white,inner sep=1.5pt] at (1.18,2.4) {$4x_2=5x_1$};
+  \node[fill=white,inner sep=1.5pt] at (5.36,2.25) {$7x_1+6x_2=42$};
+\end{tikzpicture}

@@ -1,0 +1,577 @@
+% Źródła: wykłady 2 i 3, z odesłaniami do przykładów z wykładu 1.
+\chapter{Algorytm sympleks}
+\label{chap:sympleks}
+
+\section{Tablica sympleksowa}
+\label{sec:tablica-sympleksowa}
+
+W zadaniu $\max cx$ przy $Ax\le b$, $x\ge 0$ wprowadzamy
+zmienne uzupełniające $u=b-Ax$. Znamy wówczas wartość funkcji
+celu $z$ i wszystkie $u_i$, gdy tylko ustalimy $x_1,\ldots,x_n$.
+Na przykład dla $x=0$ otrzymujemy $z=0$ oraz $u=b$. Taki punkt
+jest dopuszczalny dokładnie wtedy, gdy $b\ge 0$.
+
+\begin{definicja}
+Spośród $n+m$ zmiennych układu $Ax+u=b$ wybieramy $m$ zmiennych,
+których kolumny w macierzy $[A\ I_m]$ są liniowo niezależne.
+Tworzą one \emph{bazę}. Oznaczamy je przez $w_1,\ldots,w_m$,
+a pozostałe, zwane \emph{niebazowymi}, przez $v_1,\ldots,v_n$.
+Rozwiązanie otrzymane po przyjęciu $v=0$ nazywamy
+\emph{rozwiązaniem bazowym}. Jest ono \emph{dopuszczalne},
+jeśli $w\ge 0$, a wówczas nazywamy je \emph{zdegenerowanym},
+gdy pewna zmienna bazowa jest równa zeru.
+\end{definicja}
+
+Macierz kolumn bazowych jest odwracalna, więc układ jednoznacznie
+wyznacza $w$ w zależności od $v$. Po podstawieniu do funkcji celu
+otrzymujemy
+\begin{equation}
+  \label{eq:slownik-sympleks}
+  z=\alpha_{00}-\sum_{j=1}^n\alpha_{0j}v_j,\qquad
+  w_i=\alpha_{i0}-\sum_{j=1}^n\alpha_{ij}v_j
+  \quad (1\le i\le m).
+\end{equation}
+W \emph{tablicy sympleksowej} zapisujemy współczynniki tych
+równości. Poniżej po lewej stronie mamy tablicę początkową,
+po prawej zaś tablicę dla dowolnej bazy.
+\[
+ \begin{array}{r|rrr||l}
+  1&-x_1&\cdots&-x_n&\\ \hline\hline
+  0&-c_1&\cdots&-c_n&=z\\ \hline
+  b_1&a_{11}&\cdots&a_{1n}&=u_1\\
+  \vdots&\vdots&&\vdots&\vdots\\
+  b_m&a_{m1}&\cdots&a_{mn}&=u_m
+ \end{array}
+ \qquad
+ \begin{array}{r|rrr||l}
+  1&-v_1&\cdots&-v_n&\\ \hline\hline
+  \alpha_{00}&\alpha_{01}&\cdots&\alpha_{0n}&=z\\ \hline
+  \alpha_{10}&\alpha_{11}&\cdots&\alpha_{1n}&=w_1\\
+  \vdots&\vdots&&\vdots&\vdots\\
+  \alpha_{m0}&\alpha_{m1}&\cdots&\alpha_{mn}&=w_m
+ \end{array}
+\]
+Znaki minus stoją już w nagłówkach kolumn. Jeżeli więc w wierszu
+$z$ pod $-v_j$ widnieje $-4$, to wzrost $v_j$ o jednostkę przy
+ustalonych pozostałych zmiennych niebazowych zwiększa $z$ o $4$.
+
+\begin{fakt}
+Każde dopuszczalne rozwiązanie bazowe wyznacza wierzchołek
+zbioru dopuszczalnego i każdy wierzchołek otrzymujemy w ten sposób.
+\end{fakt}
+
+\begin{proof}
+Wierzchołkiem nazywamy punkt, który nie leży we wnętrzu odcinka
+łączącego dwa różne punkty zbioru. Przejście od $x$ do $(x,b-Ax)$
+i rzut z powrotem na $x$ zachowują odcinki. Wystarczy zatem
+rozpatrzyć układ $Ax+u=b$ z warunkiem $(x,u)\ge 0$.
+
+Gdyby rozwiązanie bazowe leżało we wnętrzu takiego odcinka, to na
+obu jego końcach wszystkie zmienne niebazowe musiałyby być zerami,
+bo są nieujemne. Zatem oba końce wyznacza ten sam układ odwracalny,
+więc są równe.
+
+Odwrotnie, niech $q=(x,u)$ będzie wierzchołkiem. Gdyby kolumny
+odpowiadające dodatnim współrzędnym $q$ były zależne, istniałby
+wektor $d\ne 0$ taki, że $[A\ I_m]d=0$ oraz $d_i=0$ wszędzie tam,
+gdzie $q_i=0$. Dla dostatecznie małego $\varepsilon>0$ oba punkty
+$q\pm\varepsilon d$ byłyby dopuszczalne, a $q$ byłby ich środkiem.
+Kolumny te są zatem niezależne. Uzupełniamy je do bazy kolumnami
+$[A\ I_m]$, co jest możliwe, bo macierz ma rząd $m$. Poza bazą
+pozostają tylko współrzędne zerowe.
+\end{proof}
+
+\section{Piwotyzacja}
+\label{sec:piwotyzacja}
+
+\begin{definicja}
+Niech $\alpha_{ij}\ne 0$, gdzie $i,j\ge 1$.
+\emph{Piwotyzacja} względem \emph{elementu głównego} $\alpha_{ij}$
+polega na wprowadzeniu $v_j$ do bazy w miejsce $w_i$.
+W nagłówku kolumny $j$ wpisujemy $-w_i$, a po prawej stronie
+wiersza $i$ wpisujemy $v_j$.
+\end{definicja}
+
+\begin{fakt}
+Współczynniki $\bar\alpha$ po piwotyzacji spełniają wzory
+\begin{align*}
+ \bar\alpha_{ij}&=\frac{1}{\alpha_{ij}},&
+ \bar\alpha_{i\ell}&=\frac{\alpha_{i\ell}}{\alpha_{ij}}
+       &&(\ell\ne j),\\
+ \bar\alpha_{kj}&=-\frac{\alpha_{kj}}{\alpha_{ij}}
+       \quad(k\ne i),&
+ \bar\alpha_{k\ell}&=\alpha_{k\ell}
+              -\frac{\alpha_{kj}\alpha_{i\ell}}{\alpha_{ij}}
+       &&(k\ne i,\ \ell\ne j).
+\end{align*}
+Indeksy $k$ i $\ell$ mogą być równe zeru.
+\end{fakt}
+
+\begin{proof}
+Z $i$-tego równania układu \eqref{eq:slownik-sympleks} obliczamy
+\[
+ v_j=\frac{\alpha_{i0}}{\alpha_{ij}}-\frac{w_i}{\alpha_{ij}}
+       -\sum_{\substack{\ell=1\\\ell\ne j}}^n
+        \frac{\alpha_{i\ell}}{\alpha_{ij}}v_\ell.
+\]
+To jest nowy wiersz $i$. W pozostałych wierszach podstawiamy
+uzyskane wyrażenie w miejsce $v_j$. Współczynnik przy $w_i$
+wynosi teraz $\alpha_{kj}/\alpha_{ij}$, więc pod nagłówkiem
+$-w_i$ wpisujemy jego przeciwieństwo. Po zebraniu wyrazów stałych
+oraz wyrazów przy każdym $-v_\ell$ dostajemy ostatni wzór.
+\end{proof}
+
+\section{Wybór elementu głównego}
+\label{sec:fazy-sympleks}
+
+W \emph{fazie I} szukamy dowolnego dopuszczalnego rozwiązania
+bazowego albo wykazujemy sprzeczność ograniczeń.
+W \emph{fazie II} szukamy maksimum albo wykazujemy,
+że funkcja celu jest nieograniczona z góry.
+W obu fazach stosujemy tę samą zasadę. Jeżeli $v_j=t\ge 0$
+i pozostałe zmienne niebazowe są zerami, to
+\begin{equation}
+ \label{eq:krok-sympleks}
+ w_i(t)=\alpha_{i0}-\alpha_{ij}t,\qquad
+ z(t)=\alpha_{00}-\alpha_{0j}t.
+\end{equation}
+Wiersz z $\alpha_{i0}\ge 0$ ogranicza krok z góry jedynie wtedy,
+gdy $\alpha_{ij}>0$. Dopuszcza wówczas $t\le\alpha_{i0}/\alpha_{ij}$.
+
+\subsection{Faza I. Szukanie punktu dopuszczalnego}
+
+\begin{enumerate}
+ \item Wybieramy największy indeks $k\ge 1$, dla którego
+   $\alpha_{k0}<0$. Jeżeli takiego indeksu nie ma, przechodzimy
+   do fazy II.
+ \item Rozpatrujemy kolumny $j\ge 1$ z $\alpha_{kj}<0$.
+   Jeżeli ich nie ma, to $w_k\le\alpha_{k0}<0$ dla każdego
+   $v\ge 0$. Zadanie jest sprzeczne.
+ \item Dla wybranej takiej kolumny obliczamy
+ \[
+    t_*=\min\left(
+       \left\{\frac{\alpha_{k0}}{\alpha_{kj}}\right\}
+       \cup
+       \left\{\frac{\alpha_{i0}}{\alpha_{ij}}
+                 \,\middle|\, i>k,\ \alpha_{ij}>0\right\}\right).
+ \]
+   Piwotyzujemy w wierszu osiągającym minimum, dając przy remisie
+   pierwszeństwo wierszowi $k$. Wracamy do pierwszego kroku.
+\end{enumerate}
+
+Pierwszy iloraz określa, kiedy $w_k$ osiągnie zero. Pozostałe
+pilnują, aby zmienne z wierszy poniżej $k$ pozostały nieujemne.
+Jeżeli wcześniej wyzeruje się jedna z nich, zmieniamy bazę
+i dalej zwiększamy $w_k$. Gdy $w_k$ wyjdzie z bazy, do wiersza
+$k$ trafi nieujemne $v_j$ i następnego ujemnego wyrazu wolnego trzeba
+będzie szukać wyżej.
+
+\begin{uwaga}
+Gdy wszystkie niższe wyrazy wolne są dodatnie, wybieramy
+najmniejszy dodatni iloraz w wierszach $i\ge k$. Można wówczas
+porównać ilorazy ze wszystkich rozpatrywanych kolumn.
+Przy degeneracji trzeba uwzględnić również iloraz zerowy.
+Na przykład przy $w_k=-1+v_1$ oraz $w_{k+1}=-v_1$ krok długości
+$1$ naprawiłby pierwszy wiersz kosztem drugiego. Krok zerowy
+i wymiana $w_{k+1}$ na $v_1$ dają $w_k=-1-w_{k+1}$, co od razu
+ujawnia sprzeczność.
+\end{uwaga}
+
+\subsection{Faza II. Maksymalizacja funkcji celu}
+
+\begin{enumerate}
+ \item Rozpatrujemy kolumny $j\ge 1$ z $\alpha_{0j}<0$.
+   Jeżeli ich nie ma, to z \eqref{eq:slownik-sympleks} dla
+   wszystkich $v\ge 0$ mamy $z\le\alpha_{00}$. Równość osiągamy
+   dla $v=0$, $w_i=\alpha_{i0}$. Wśród tych zmiennych odczytujemy
+   wartości $x_1,\ldots,x_n$.
+ \item Dla wybranej kolumny $j$ szukamy minimum
+ \[
+   t_*=\min_{i\ge 1,\ \alpha_{ij}>0}
+          \frac{\alpha_{i0}}{\alpha_{ij}}.
+ \]
+   Jeżeli nie ma takiego $i$, to z \eqref{eq:krok-sympleks}
+   wynika, że każdy krok $t\ge 0$ jest dopuszczalny
+   i $z(t)\to+\infty$.
+ \item W przeciwnym razie piwotyzujemy w wierszu $i$ osiągającym
+   minimum i powtarzamy procedurę. Zmienna $w_i$ spada do zera,
+   a $v_j$ przyjmuje wartość $t_*$.
+\end{enumerate}
+
+Dla $t_*>0$ przechodzimy do sąsiedniego wierzchołka. Istotnie,
+po wyzerowaniu pozostałych zmiennych niebazowych zostaje dokładnie
+odcinek $0\le t\le t_*$. Jest on krawędzią, gdyż wyznacza go
+zerowanie sumy tych nieujemnych zmiennych. Przyrost celu wynosi
+$-\alpha_{0j}t_*$. Aby spośród rozważanych kroków wybrać ten
+o największym przyroście, porównujemy te iloczyny. Samo
+porównanie ilorazów daje jedynie informację o długości kroku.
+
+\subsection{Skończoność algorytmu}
+
+Baz jest co najwyżej $\binom{n+m}{m}$. Jeżeli każdy krok
+fazy II jest dodatni, wartość celu rośnie ściśle, więc żadna
+baza się nie powtórzy. Przy kroku zerowym zmienia się baza,
+ale pozostajemy w tym samym wierzchołku. Aby wykluczyć powrót
+do tej samej bazy, można ustalić kolejność wyboru zmiennych.
+
+\begin{twierdzenie}[Reguła Blanda]
+\label{tw:bland}
+Numerujemy raz na zawsze wszystkie zmienne. Spośród zmiennych,
+które mogą wejść do bazy, wybieramy tę o najmniejszym numerze.
+Przy remisie w teście ilorazów z bazy wychodzi zmienna
+o najmniejszym numerze spośród remisujących. W fazie I zachowujemy
+pierwszeństwo wiersza $k$, gdy jego zmienna może już osiągnąć zero.
+Przy tych zasadach obie fazy kończą się po skończenie wielu krokach.
+\end{twierdzenie}
+
+\begin{proof}
+Rozważmy najpierw fazę II. Gdyby powtórzyła się baza, wszystkie
+kroki pomiędzy jej wystąpieniami miałyby długość zero,
+bo wartość celu nie maleje, a każdy dodatni krok ją zwiększa.
+Wszystkie tablice tego cyklu opisywałyby ten sam punkt.
+
+Niech $q_r$ będzie zmienną o największym numerze spośród tych,
+które w cyklu zmieniają przynależność do bazy. Oznaczmy przez $T$
+tablicę, w której $q_r$ wychodzi z bazy, a przez $T'$ tablicę,
+w której $q_r$ do niej wchodzi. W tablicy $T$ zwiększamy
+w myślach zmienną wchodzącą o jednostkę, nie zważając na znaki
+zmiennych bazowych. Niech $d_h$ będzie wynikającą stąd zmianą
+$q_h$. Mamy $d_r<0$, a przyrost celu jest dodatni z wyboru
+kolumny w $T$.
+
+Obliczmy ten sam przyrost z wiersza celu w $T'$. Jeśli $N'$
+jest zbiorem numerów zmiennych niebazowych w $T'$, to przy zapisie
+$z=z_0+\sum_{h\in N'}p_hq_h$ przyrost wynosi
+$\sum_{h\in N'}p_hd_h$. Obie tablice opisują te same równania,
+więc rachunek wolno wykonać także poza zbiorem dopuszczalnym.
+\begin{enumerate}
+ \item Mamy $p_r>0$, ponieważ $q_r$ wchodzi do bazy w $T'$.
+ \item Dla $h\in N'$ z $h>r$ zmienna $q_h$ pozostaje niebazowa
+   w całym cyklu. Zatem $d_h=0$.
+ \item Dla $h\in N'$ z $h<r$ mamy $p_h\le 0$ z reguły wyboru
+   kolumny w $T'$. Ponadto $d_h\ge 0$. W przeciwnym razie
+   $q_h$ byłaby w $T$ zmienną bazową o wartości zero
+   (jest niebazowa w $T'$), malejącą w wybranym kierunku.
+   W teście ilorazów dałaby więc zero i wyszłaby z bazy
+   przed $q_r$.
+\end{enumerate}
+Stąd $\sum_{h\in N'}p_hd_h\le p_rd_r<0$, co przeczy dodatniości
+przyrostu. Ponieważ baz jest skończenie wiele, faza II musi się
+zakończyć.
+
+W fazie I, dopóki wybrany wiersz $k$ pozostaje ujemny, prowadzimy
+fazę II dla funkcji celu $w_k$ z ograniczeniami $w_i\ge 0$
+dla $i>k$ oraz $v\ge 0$. Wiersze powyżej $k$ nie biorą udziału
+w wyborze kroku. Przerywamy maksymalizację, gdy tylko $w_k$
+może osiągnąć zero, również wtedy, gdy jego wzrostu nie ogranicza
+żaden niższy wiersz. Z udowodnionej części wynika, że po skończonej
+liczbie kroków albo stwierdzimy sprzeczność, albo usuniemy ujemny
+wyraz wolny w wierszu $k$. W drugim przypadku indeks $k$ maleje
+lub kończymy fazę I.
+\end{proof}
+
+\newpage
+\section{Rachunki w tablicy sympleksowej}
+\label{sec:rachunki-sympleks}
+
+\begin{przyklad}
+\label{prz:sympleks-odcinek}
+Zastosujmy algorytm sympleks do zadania z przykładu~\ref{przyklad:graficzna}
+\[
+ \max(4x_1+2x_2),\qquad
+ x_1-3x_2\le 4,\quad x_2\le 7,\quad
+ 2x_1+x_2\le 10,\quad x_1,x_2\ge 0.
+\]
+\end{przyklad}
+
+\noindent\emph{Rozwiązanie.}
+Wszystkie wyrazy wolne ograniczeń są nieujemne, więc zaczynamy
+od fazy II. W kolumnie $x_1$ porównujemy $4/1=4$ i $10/2=5$.
+Z bazy wychodzi $u_1$. Pogrubiono elementy główne kolejnych tablic.
+\[
+ \begin{array}{r|rr||l}
+  1&-x_1&-x_2&\\ \hline\hline
+  0&-4&-2&=z\\ \hline
+  4&\mathbf{1}&-3&=u_1\\
+  7&0&1&=u_2\\
+  10&2&1&=u_3
+ \end{array}
+ \qquad\longrightarrow\qquad
+ \begin{array}{r|rr||l}
+  1&-u_1&-x_2&\\ \hline\hline
+  16&4&-14&=z\\ \hline
+  4&1&-3&=x_1\\
+  7&0&1&=u_2\\
+  2&-2&\mathbf{7}&=u_3
+ \end{array}
+\]
+Rzeczywiście, $x_1=4-u_1+3x_2$, a po podstawieniu do funkcji
+celu mamy $z=16-4u_1+14x_2$. Z punktu $(4,0)$ zwiększamy teraz
+$x_2$ o $\min\{7,2/7\}=2/7$. Wiersz $u_3=2+2u_1-7x_2$ daje
+\[
+ x_2=\frac27+\frac27u_1-\frac17u_3.
+\]
+Po podstawieniu do pozostałych równań dostajemy
+\[
+ \renewcommand{\arraystretch}{1.35}
+ \begin{array}{r|rr||l}
+  1&-u_1&-u_3&\\ \hline\hline
+  20&0&2&=z\\ \hline
+  \frac{34}7&\frac17&\frac37&=x_1\\
+  \frac{47}7&\frac27&-\frac17&=u_2\\
+  \frac27&-\frac27&\frac17&=x_2
+ \end{array}
+\]
+Wobec $z=20-2u_3\le 20$ punkt $(34/7,2/7)$ jest optymalny.
+Zmienna $u_1$ zniknęła ze wzoru na $z$.
+Wrócimy do tego przy badaniu jednoznaczności rozwiązania.
+
+\begin{przyklad}[Produkcja odzieży]
+\label{prz:sympleks-odziez}
+W przykładzie~\ref{przyklad:odziez} zmienna $x_1$ oznacza liczbę par spodni, a $x_2$ liczbę spódnic.
+W modelu liniowym maksymalizujemy $70x_1+60x_2$ przy
+$-x_1\le -20$, $x_2\le 10$, $2x_1+\frac32x_2\le 150$
+oraz $x_1,x_2\ge 0$.
+\end{przyklad}
+
+\noindent\emph{Rozwiązanie.}
+W fazie I trzeba doprowadzić $u_1=x_1-20$ do zera. Potrzebny
+krok wynosi $20$, a tkaniny przy $x_2=0$ starczy na $75$ par.
+Piwotyzujemy w pierwszym wierszu ograniczeń.
+\[
+ \begin{array}{r|rr||l}
+  1&-x_1&-x_2&\\ \hline\hline
+  0&-70&-60&=z\\ \hline
+  -20&-\mathbf{1}&0&=u_1\\
+  10&0&1&=u_2\\
+  150&2&3/2&=u_3
+ \end{array}
+ \qquad\longrightarrow\qquad
+ \begin{array}{r|rr||l}
+  1&-u_1&-x_2&\\ \hline\hline
+  1400&-70&-60&=z\\ \hline
+  20&-1&0&=x_1\\
+  10&0&1&=u_2\\
+  110&\mathbf{2}&3/2&=u_3
+ \end{array}
+\]
+W fazie II wprowadzamy najpierw $u_1$ z krokiem $110/2=55$,
+a potem $x_2$ z krokiem $\min\{75/(3/4),10,55/(3/4)\}=10$.
+\[
+ \begin{array}{r|rr||l}
+  1&-u_3&-x_2&\\ \hline\hline
+  5250&35&-15/2&=z\\ \hline
+  75&1/2&3/4&=x_1\\
+  10&0&\mathbf{1}&=u_2\\
+  55&1/2&3/4&=u_1
+ \end{array}
+ \qquad\longrightarrow\qquad
+ \begin{array}{r|rr||l}
+  1&-u_3&-u_2&\\ \hline\hline
+  5325&35&15/2&=z\\ \hline
+  135/2&1/2&-3/4&=x_1\\
+  10&0&1&=x_2\\
+  95/2&1/2&-3/4&=u_1
+ \end{array}
+\]
+Maksimum wynosi $5325$ zł dla $(x_1,x_2)=(135/2,10)$.
+Zmienna $x_1$ jest ułamkowa, więc w zadaniu wymagającym całych
+sztuk zysk $5325$ zł jest jedynie ograniczeniem górnym.
+
+\begin{przyklad}[Sprzeczność w fazie I]
+W przykładzie~\ref{przyklad:sprzeczny} maksymalizujemy $x_1-x_2$ przy $2x_1+x_2\le 2$,
+$2x_1+x_2\ge 3$ i $x_1,x_2\ge 0$.
+\end{przyklad}
+
+\noindent\emph{Rozwiązanie.}
+Wybieramy drugi wiersz i pierwszą kolumnę.
+\[
+ \begin{array}{r|rr||l}
+  1&-x_1&-x_2&\\ \hline\hline
+  0&-1&1&=z\\ \hline
+  2&2&1&=u_1\\
+  -3&-\mathbf{2}&-1&=u_2
+ \end{array}
+ \qquad\longrightarrow\qquad
+ \begin{array}{r|rr||l}
+  1&-u_2&-x_2&\\ \hline\hline
+  3/2&-1/2&3/2&=z\\ \hline
+  -1&1&0&=u_1\\
+  3/2&-1/2&1/2&=x_1
+ \end{array}
+\]
+Żadna kolumna nie pozwala zwiększyć $u_1=-1-u_2$ do zera.
+Ograniczenia są sprzeczne.
+
+\begin{przyklad}[Krok zerowy i nieograniczoność]
+W przykładzie~\ref{przyklad:nieograniczony} maksymalizujemy $x_1+x_2$ przy $x_1-x_2\le 0$ i $x_1,x_2\ge 0$.
+\end{przyklad}
+
+\noindent\emph{Rozwiązanie.}
+Kolumna $x_2$ już na początku pozwala zwiększać cel bez ograniczeń.
+Sprawdźmy, co się stanie, gdy najpierw wybierzemy $x_1$.
+\[
+ \begin{array}{r|rr||l}
+  1&-x_1&-x_2&\\ \hline\hline
+  0&-1&-1&=z\\ \hline
+  0&\mathbf{1}&-1&=u_1
+ \end{array}
+ \qquad\longrightarrow\qquad
+ \begin{array}{r|rr||l}
+  1&-u_1&-x_2&\\ \hline\hline
+  0&1&-2&=z\\ \hline
+  0&1&-1&=x_1
+ \end{array}
+\]
+Krok $0/1=0$ zmienia bazę, pozostawiając punkt $(0,0)$.
+Teraz $u_1=0$, $x_2=t$ daje $x_1=t$ i $z=2t$ dla każdego
+$t\ge 0$. W kolumnie $x_2$ nie ma wiersza ograniczającego krok.
+
+\section{Rozwiązania optymalne i ich jednoznaczność}
+\label{sec:rozwiazania-pl}
+
+\begin{definicja}
+\emph{Kombinacją wypukłą} punktów $x^{(1)},\ldots,x^{(s)}\in\R^n$
+nazywamy punkt
+\[
+  \sum_{j=1}^s\lambda_jx^{(j)},\qquad
+  \lambda_j\ge 0,\qquad \sum_{j=1}^s\lambda_j=1.
+\]
+Dla dwóch punktów $a,b$ są to dokładnie punkty odcinka
+$\lambda a+(1-\lambda)b$, $0\le\lambda\le 1$.
+\end{definicja}
+
+\begin{samepage}
+\begin{twierdzenie}
+\label{tw:pl-wyniki}
+Dla zadania maksymalizacji w postaci klasycznej zachodzi
+dokładnie jeden z czterech przypadków.
+\begin{enumerate}
+ \item Zbiór dopuszczalny jest pusty.
+ \item Funkcja celu jest nieograniczona z góry na zbiorze
+   dopuszczalnym. Wówczas także ten zbiór jest nieograniczony.
+ \item Istnieje dokładnie jedno rozwiązanie optymalne.
+ \item Istnieje więcej niż jedno rozwiązanie optymalne.
+   Każda kombinacja wypukła rozwiązań optymalnych jest optymalna.
+\end{enumerate}
+\end{twierdzenie}
+\end{samepage}
+
+\begin{proof}
+Na mocy twierdzenia~\ref{tw:pl-przypadki} w przypadku niepustego
+zbioru dopuszczalnego i skończonego kresu górnego maksimum jest
+osiągane. Jeżeli zaś $cx$ jest nieograniczone z góry, to
+z $|cx|\le\|c\|\|x\|$ wynika nieograniczoność zbioru.
+
+Niech punkty $x^{(j)}$ będą optymalne z wartością $M$. Dla ich
+kombinacji wypukłej $x=\sum_j\lambda_jx^{(j)}$ mamy $x\ge 0$ oraz
+\[
+ Ax=\sum_j\lambda_jAx^{(j)}\le\sum_j\lambda_j b=b,\qquad
+ cx=\sum_j\lambda_j M=M.
+\]
+W szczególności dwa różne rozwiązania optymalne wyznaczają
+nieskończenie wiele rozwiązań optymalnych.
+\end{proof}
+
+\begin{uwaga}
+Nieograniczony zbiór dopuszczalny może mieć jedno rozwiązanie
+optymalne. W zadaniu $\max(-x_1)$ przy $x_1\ge 0$ jest nim
+$x_1=0$. Dla maksymalizacji decydujące jest ograniczenie celu
+\emph{z góry}.
+\end{uwaga}
+
+\subsection{Jak rozpoznać wynik po tablicy}
+
+\begin{przyklad}[Brak kolumny w fazie I]
+Rozważmy tablicę
+\[
+ \begin{array}{r|rr||l}
+  1&-u_4&-x_2&\\ \hline\hline
+  3&-1&-2&=z\\ \hline
+  -2&2&4&=u_1\\
+  -6&3&1&=u_2\\
+  -2&1&0&=u_3\\
+  3&-1&0&=x_1\\
+  4&-1&1&=u_5
+ \end{array}
+\]
+Ostatni ujemny wyraz wolny występuje w wierszu $u_3$.
+Stąd $u_3=-2-u_4\le -2$ dla każdego $u_4\ge 0$.
+Już ten jeden wiersz dowodzi sprzeczności.
+\end{przyklad}
+
+\begin{samepage}
+\begin{przyklad}[Brak wiersza w fazie II]
+W tablicy
+\[
+ \begin{array}{r|rr||l}
+  1&-u_1&-x_2&\\ \hline\hline
+  16&1&-3&=z\\ \hline
+  1&1&-2&=x_1\\
+  2&1&-1&=u_2\\
+  4&2&0&=u_3
+ \end{array}
+\]
+wybieramy kolumnę $x_2$. Żaden wiersz nie ogranicza kroku.
+Istotnie, $u_1=0$, $x_2=t\ge 0$ daje
+\[
+ x_1=1+2t,\qquad u_2=2+t,\qquad u_3=4,\qquad z=16+3t.
+\]
+Wszystkie zmienne pozostają nieujemne, a $z\to+\infty$.
+W tej tablicy $z=15+x_1+x_2$. Odjęcie stałej $15$ zmieniłoby
+tylko wyraz wolny w wierszu celu i nie wpłynęłoby na wynik testu.
+\end{przyklad}
+\end{samepage}
+
+\begin{przyklad}[Cały odcinek rozwiązań]
+W końcowej tablicy przykładu~\ref{prz:sympleks-odcinek} mamy
+$z=20-2u_3$. Poszukamy wszystkich punktów, w których $z=20$.
+\end{przyklad}
+
+\noindent\emph{Rozwiązanie.}
+Koniecznie $u_3=0$. Zwiększając $u_1$ od zera, zachowujemy
+więc optymalną wartość celu. Ograniczenia na krok z wierszy
+$x_1$ i $u_2$ wynoszą odpowiednio $34$ i $47/2$. Wymieniamy
+$u_2$ na $u_1$.
+\[
+ \renewcommand{\arraystretch}{1.35}
+ \begin{array}{r|rr||l}
+  1&-u_1&-u_3&\\ \hline\hline
+  20&0&2&=z\\ \hline
+  \frac{34}7&\frac17&\frac37&=x_1\\
+  \frac{47}7&\frac{\mathbf{2}}{\mathbf{7}}&-\frac17&=u_2\\
+  \frac27&-\frac27&\frac17&=x_2
+ \end{array}
+ \qquad\longrightarrow\qquad
+ \begin{array}{r|rr||l}
+  1&-u_2&-u_3&\\ \hline\hline
+  20&0&2&=z\\ \hline
+  \frac32&-\frac12&\frac12&=x_1\\
+  \frac{47}2&\frac72&-\frac12&=u_1\\
+  7&1&0&=x_2
+ \end{array}
+\]
+W lewej tablicy kładziemy $u_1=t$, $u_3=0$. Stąd
+\[
+  x_1=\frac{34-t}{7},\qquad x_2=\frac{2+2t}{7},\qquad
+  u_2=\frac{47-2t}{7}.
+\]
+Warunki nieujemności dają dokładnie $0\le t\le 47/2$.
+Krańcom tego przedziału odpowiadają rozwiązania bazowe obu tablic.
+Po podstawieniu $\lambda=1-2t/47$ otrzymujemy cały odcinek
+\[
+  \left\{
+     \lambda\left(\frac{34}{7},\frac27\right)
+      +(1-\lambda)\left(\frac32,7\right)
+    \,\middle|\, 0\le\lambda\le 1
+  \right\}.
+\]
+
+\begin{uwaga}
+Jeżeli w tablicy optymalnej wszystkie $\alpha_{0j}$ dla $j\ge 1$
+są dodatnie, równość $z=\alpha_{00}$ wymaga $v=0$, więc optimum
+jest jednoznaczne. Zero w wierszu celu pozwala szukać innego
+optimum. Samo jego wystąpienie nie wystarcza. Przykładowo
+przy $0\le x_1\le 0$ i $z=0\cdot x_1$ jedyny punkt dopuszczalny
+to $x_1=0$, a test ilorazów daje krok zerowy.
+\end{uwaga}

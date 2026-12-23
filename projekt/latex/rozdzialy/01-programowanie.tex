@@ -1,0 +1,259 @@
+% Wykład 1, strony 2--4. Informacje z pierwszej strony są w dodatku.
+\chapter{Programowanie liniowe}
+\label{chap:pl}
+
+\section{Funkcja celu i zbiór dopuszczalny}
+
+Producent odzieży ma do dyspozycji $150\,\mathrm{m}^2$ tkaniny. Zysk
+z pary spodni jest większy niż ze spódnicy, ale na spodnie trzeba zużyć
+więcej materiału. Który wyrób opłaca się więc szyć w pierwszej kolejności?
+Żeby na to odpowiedzieć, trzeba odróżnić wielkości, o których decydujemy,
+od danych, które ograniczają nasz wybór.
+
+\begin{definicja}
+W \emph{zadaniu programowania matematycznego} (PM) szukamy punktu
+$x^*\in D$ takiego, że
+\[
+  f(x^*)\ge f(x) \quad\text{dla każdego } x\in D.
+\]
+Funkcję $f$ nazywamy \emph{funkcją celu}, zbiór $D$ \emph{zbiorem
+rozwiązań dopuszczalnych}, a współrzędne $x$ \emph{zmiennymi
+decyzyjnymi}. Punkt $x^*$ jest \emph{rozwiązaniem optymalnym}.
+Liczba $f(x^*)=\max_{x\in D}f(x)$ jest \emph{wartością optymalną}.
+\end{definicja}
+
+Najpierw pytamy, czy istnieje choć jeden punkt dopuszczalny. Następnie
+badamy, czy funkcja celu jest na $D$ ograniczona z góry i czy osiąga swój
+kres górny. Dopiero wtedy ma sens wyznaczanie maksimum i punktów, w których
+jest ono osiągane. Różnicę widać dla $f(x)=x$ na $D=(0,1)$, gdzie kres
+górny jest równy $1$, ale żaden punkt nie realizuje tej wartości.
+
+\section{Postać klasyczna i standardowa}
+
+\begin{definicja}
+W \emph{programowaniu liniowym} (PL) funkcja celu oraz lewe strony
+ograniczeń są liniowe. W \emph{postaci klasycznej} maksymalizujemy
+\[
+  \sum_{j=1}^n c_jx_j
+  \quad\text{przy warunkach}\quad
+  \sum_{j=1}^n a_{ij}x_j\le b_i \quad (i=1,\ldots,m),\qquad x\ge 0.
+\]
+W \emph{postaci standardowej} wszystkie $m$ nierówności zastępujemy
+równaniami $\sum_j a_{ij}x_j=b_i$, nadal wymagając $x_j\ge 0$
+dla $j=1,\ldots,n$. Są to nazwy używane na tym kursie.
+\end{definicja}
+
+\begin{fakt}[Zapis macierzowy]
+Niech $x=(x_1,\ldots,x_n)^T$, $b=(b_1,\ldots,b_m)^T$ oraz
+$c=(c_1,\ldots,c_n)$. Dla macierzy
+\[
+  A=\begin{pmatrix}
+  a_{11}&\cdots&a_{1n}\\
+  \vdots&\ddots&\vdots\\
+  a_{m1}&\cdots&a_{mn}
+  \end{pmatrix}
+\]
+postać klasyczna ma zapis $\max\{cx:Ax\le b,\ x\ge 0\}$, a standardowa
+$\max\{cx:Ax=b,\ x\ge 0\}$. Nierówności wektorowe czytamy współrzędnie.
+\end{fakt}
+\begin{proof}
+Iloczyn wiersza $c$ przez kolumnę $x$ to $\sum_j c_jx_j$.
+Współrzędna $(Ax)_i$ jest iloczynem $i$-tego wiersza $A$ przez $x$,
+czyli lewą stroną $i$-tego ograniczenia.
+\end{proof}
+
+\begin{twierdzenie}[Równoważność postaci]
+Każde zadanie w postaci klasycznej można zapisać w postaci standardowej
+i odwrotnie, zachowując wartości funkcji celu oraz możliwość odtworzenia
+rozwiązań dopuszczalnych.
+\end{twierdzenie}
+\begin{proof}
+Dla wiersza $a_i$ równanie $a_ix=b_i$ jest równoważne parze
+$a_ix\le b_i$, $-a_ix\le-b_i$. W przeciwnym kierunku do każdej
+nierówności wprowadzamy osobną \emph{zmienną uzupełniającą} $u_i$.
+Wówczas
+\[
+  a_ix\le b_i \quad\Longleftrightarrow\quad
+  \text{istnieje }u_i\ge0\text{ takie, że }a_ix+u_i=b_i.
+\]
+Jej wartość $u_i=b_i-a_ix$ jest wyznaczona jednoznacznie. W nowej
+funkcji celu wszystkie $u_i$ mają współczynnik zero.
+\end{proof}
+
+\begin{uwaga}
+Minimalizację sprowadzamy do maksymalizacji, gdyż zmiana znaku odwraca
+porządek. Zatem $\min_D f=-\max_D(-f)$, a punkty optymalne są te same.
+Jeżeli zmienna $x_j$ jest dowolnego znaku, podstawiamy
+$x_j=x_j^+-x_j^-$ dla $x_j^+,x_j^-\ge0$. Istotnie, można wziąć
+$x_j^+=\max(x_j,0)$ i $x_j^-=\max(-x_j,0)$. Każda dopuszczalna para
+wyznacza jedną wartość $x_j$, choć różne pary mogą dać tę samą różnicę.
+\end{uwaga}
+
+\section{Od treści zadania do modelu}
+
+\begin{przyklad}[Produkcja odzieży]\label{przyklad:odziez}
+Niech $x_1$ oznacza liczbę par spodni, a $x_2$ liczbę spódnic.
+Zamówienia wymagają co najmniej 20 par spodni i dopuszczają co najwyżej
+10 spódnic. Zapisujemy dane w kolumnach odpowiadających zmiennym.
+\begin{center}
+\begin{tabular}{@{}lrr@{}}
+\toprule
+ & Para spodni & Spódnica\\
+\midrule
+Zużycie tkaniny w $\mathrm{m}^2$ & $2$ & $1{,}5$\\
+Zysk w zł & $70$ & $60$\\
+Zysk z $1\,\mathrm{m}^2$ w zł & $35$ & $40$\\
+\bottomrule
+\end{tabular}
+\end{center}
+Otrzymujemy zadanie
+\begin{align*}
+ \max\quad &70x_1+60x_2,\\
+ &2x_1+\tfrac32x_2\le150,\qquad x_1\ge20,\qquad 0\le x_2\le10.
+\end{align*}
+Spódnica daje większy zysk z metra kwadratowego. Możemy to wykorzystać
+wprost, wyceniając całą tkaninę po 35 zł za metr kwadratowy i doliczając
+nadwyżkę za każdą spódnicę. Dla dowolnego planu dopuszczalnego
+\[
+  70x_1+60x_2
+  =35(2x_1+\tfrac32x_2)+\tfrac{15}{2}x_2
+  \le 35\cdot150+\tfrac{15}{2}\cdot10=5325.
+\]
+Równość wymaga wykorzystania całej tkaniny i uszycia 10 spódnic.
+W modelu liniowym optimum to zatem $(67{,}5,10)$.
+
+Jeżeli sprzedajemy tylko całe sztuki, przy $x_2\le8$ to samo
+oszacowanie daje co najwyżej $5310$ zł. Plan $(69,8)$ osiąga tę kwotę.
+Przy 9 spódnicach uszyjemy najwyżej 68 par spodni, a przy 10 najwyżej 67.
+Odpowiednie zyski to $5300$ i $5290$ zł. Najlepszy plan całkowitoliczbowy
+to więc $(69,8)$. Zaokrąglając $67{,}5$ w dół i pozostawiając 10 spódnic,
+tracilibyśmy 20 zł.
+\end{przyklad}
+
+\begin{przyklad}[Cztery surowce]\label{przyklad:surowce}
+Wyroby $a,b,c$ sprzedaje się po 14, 15 i 22 dolary za sztukę.
+Niech $x_a,x_b,x_c$ oznaczają wielkości produkcji. W trzech środkowych
+kolumnach tabeli podano zużycie danego surowca na sztukę wyrobu.
+\begin{center}
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+Surowiec & Cena za jednostkę w dolarach & $a$ & $b$ & $c$ & Zapas\\
+\midrule
+$A$ & $3$ & 0 & 2 & 3 & 50\\
+$B$ & $2$ & 3 & 2 & 1 & 200\\
+$C$ & $0{,}5$ & 4 & 4 & 6 & 200\\
+$D$ & $1$ & 0 & 0 & 2 & 100\\
+\bottomrule
+\end{tabular}
+\end{center}
+Koszt sztuki wyrobu $a$ wynosi $3\cdot2+4\cdot0{,}5=8$ dolarów.
+Analogicznie dla $b$ i $c$ otrzymujemy 12 i 16 dolarów. Aby obliczyć
+zysk, od ceny sprzedaży odejmujemy koszt. Szukamy więc
+\[
+ \max(6x_a+3x_b+6x_c)
+ \quad\text{przy}\quad
+ \begin{cases}
+  2x_b+3x_c\le50,\\
+  3x_a+2x_b+x_c\le200,\\
+  4x_a+4x_b+6x_c\le200,\\
+  2x_c\le100,\\
+  x_a,x_b,x_c\ge0.
+ \end{cases}
+\]
+Surowiec $C$ pozwala od razu oszacować zysk z góry, bo
+\[
+ 6x_a+3x_b+6x_c\le\tfrac32(4x_a+4x_b+6x_c)\le300.
+\]
+Pierwsza nierówność staje się równością wyłącznie przy $x_b=x_c=0$.
+Druga daje wtedy $x_a=50$. Do takiej produkcji wystarczy 150 jednostek
+$B$ i 200 jednostek $C$. Plan $(50,0,0)$ jest dopuszczalny i jako jedyny
+daje 300 dolarów zysku.
+\end{przyklad}
+
+\section{Istnienie rozwiązania optymalnego}
+
+\begin{twierdzenie}\label{tw:pl-przypadki}
+Dla zadania PL w postaci klasycznej zachodzi dokładnie jedna z możliwości.
+\begin{enumerate}
+ \item Zbiór dopuszczalny jest pusty (zadanie sprzeczne).
+ \item Funkcja celu jest nieograniczona z góry na zbiorze dopuszczalnym.
+ \item Funkcja celu osiąga skończone maksimum.
+\end{enumerate}
+\end{twierdzenie}
+\begin{proof}
+Do układu $Ax\le b$, $x\ge0$ dopiszmy warunek $z=cx$ w postaci
+dwóch słabych nierówności. Pokażemy, że zbiór osiągalnych wartości $z$
+można opisać skończoną liczbą słabych nierówności liniowych względem
+samego $z$.
+
+Wyeliminujmy jedną zmienną, na przykład $x_n$. Nierówności, w których
+ona występuje, po podzieleniu przez odpowiedni współczynnik mają postać
+\[
+  x_n\ge L_i \quad\text{lub}\quad x_n\le U_j,
+\]
+gdzie $L_i,U_j$ są funkcjami afinicznymi pozostałych zmiennych.
+Dla ustalonych wartości tych zmiennych da się dobrać $x_n$ wtedy i tylko
+wtedy, gdy $L_i\le U_j$ dla każdej pary $i,j$. Wystarczy bowiem wziąć
+największe dolne ograniczenie. Gdy któregoś rodzaju ograniczeń brak,
+zawsze można dobrać $x_n$. Pozostawiamy także warunki bez $x_n$.
+
+Powtarzamy tę operację dla $x_{n-1},\ldots,x_1$. Otrzymany zbiór
+wartości $z$ jest przecięciem skończenie wielu domkniętych półprostych,
+z ewentualnymi warunkami stałymi. Jeśli jest niepusty i ograniczony
+z góry, zawiera swój prawy koniec. Ponieważ na każdym etapie zachowaliśmy
+równoważność, ten koniec jest wartością $cx$ dla pewnego dopuszczalnego
+$x$. Pozostałe przypadki to pusty zbiór wartości i brak ograniczenia z góry.
+\end{proof}
+
+\begin{przyklad}\label{przyklad:sprzeczny}
+Chcemy maksymalizować $x_1-x_2$ dla $x_1,x_2\ge0$ przy warunkach
+$2x_1+x_2\le2$ oraz $2x_1+x_2\ge3$. Ten sam wyraz musiałby być
+jednocześnie nie większy od 2 i nie mniejszy od 3. Zbiór dopuszczalny
+jest pusty.
+\end{przyklad}
+
+\begin{przyklad}\label{przyklad:nieograniczony}
+Maksymalizujemy $x_1+x_2$ przy $x_1-x_2\le0$ i $x_1,x_2\ge0$.
+Dla każdego $t\ge0$ punkt $(t,t)$ jest dopuszczalny, a wartość celu
+$2t$ rośnie do nieskończoności. Sam fakt, że zbiór dopuszczalny jest
+nieograniczony, by tu nie wystarczył. Na tym samym zbiorze funkcja
+$x_1-x_2$ osiąga maksimum równe zeru.
+\end{przyklad}
+
+\section{Metoda graficzna}
+
+W jednym wymiarze zaznaczamy na osi część wspólną przedziałów
+wyznaczonych przez ograniczenia. W dwóch wymiarach przecinamy
+półpłaszczyzny. Dla $c\ne0$ proste $cx=z$ są prostopadłe do gradientu
+$c^T$. Przesuwając taką prostą w kierunku gradientu, zwiększamy $z$,
+gdyż $c(x+tc^T)=cx+t\|c\|^2$. Jeżeli istnieje maksimum, szukamy
+ostatniego położenia prostej, w którym przecina ona zbiór dopuszczalny.
+
+\begin{przyklad}\label{przyklad:graficzna}
+Rozważmy zadanie
+\[
+ \max(4x_1+2x_2),\qquad
+ \begin{cases}
+ x_1-3x_2\le 4,\\
+ x_2\le7,\\
+ 2x_1+x_2\le10,\\
+ x_1,x_2\ge0.
+ \end{cases}
+\]
+\begin{center}
+  \input{../grafika/metoda-graficzna.tikz}
+\end{center}
+Szare pole jest zbiorem $D$. Strzałka wskazuje kierunek najszybszego
+wzrostu wartości celu, a pogrubiona krawędź leży na ostatniej osiągalnej
+poziomicy. Z trzeciej nierówności mamy $4x_1+2x_2\le20$.
+Wszystkie punkty dopuszczalne na prostej $x_2=10-2x_1$ realizują
+więc maksimum. Podstawiając ten wzór do dwóch pierwszych ograniczeń,
+dostajemy $7x_1\le34$ oraz $x_1\ge3/2$. Na całym tym przedziale obie
+zmienne są nieujemne. Zbiorem rozwiązań optymalnych jest odcinek
+o końcach
+\[
+  A=\left(\tfrac32,7\right),\qquad
+  B=\left(\tfrac{34}7,\tfrac27\right).
+\]
+Wartość optymalna jest jedna, choć realizuje ją nieskończenie wiele planów.
+\end{przyklad}

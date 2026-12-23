@@ -1,0 +1,45 @@
+% Typografia wzorowana na „Miara i całka” G. Plebanka:
+% PL Roman, 12 pt, A4, klasyczne rozdziały i podrozdziały.
+\usepackage[utf8]{inputenc}
+\usepackage[OT4,plmath]{polski}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[left=30.56mm,right=26.2mm,top=30mm,bottom=28mm]{geometry}
+\usepackage{microtype}
+% Dla pomocniczych krojów OT4 brak tablic wysuwania znaków.
+\SetProtrusion{encoding=OT4,family={cmss,cmtt}}{}
+\usepackage{graphicx}
+\usepackage{eso-pic}
+\usepackage{float,array,booktabs,tikz}
+\usetikzlibrary{arrows.meta,calc,positioning}
+\usepackage{enumitem}
+\usepackage[hidelinks,unicode]{hyperref}
+
+\hypersetup{
+  pdftitle={Programowanie liniowe i optymalizacja},
+  pdfsubject={Skrypt z wykładów},
+  linktoc=all,
+  bookmarksnumbered=true
+}
+\graphicspath{{../grafika/}}
+\setcounter{tocdepth}{1}
+\setcounter{secnumdepth}{2}
+\setlength{\parindent}{1.5em}
+\setlength{\parskip}{0pt}
+\setlist[enumerate]{label=\arabic*),leftmargin=2.1em,itemsep=0.25em}
+\allowdisplaybreaks[1]
+
+\theoremstyle{definition}
+% Każdy rodzaj ma osobny licznik, ciągły przez cały rozdział.
+\newtheorem{definicja}{Definicja}[chapter]
+\newtheorem{przyklad}{Przykład}[chapter]
+\newtheorem{uwaga}{Uwaga}[chapter]
+\theoremstyle{plain}
+\newtheorem{fakt}{Fakt}[chapter]
+\newtheorem{twierdzenie}{Twierdzenie}[chapter]
+\newtheorem{lemat}{Lemat}[chapter]
+\newtheorem{wniosek}{Wniosek}[chapter]
+\renewcommand{\proofname}{Dowód}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}

@@ -1,0 +1,549 @@
+% Źródła: wyklad6.pdf i wyklad7.pdf.
+\chapter{Modele liniowe i metoda Gomory'ego}
+\label{chap:modele}
+
+\section{Zagadnienie transportowe}
+\label{sec:transport}
+
+W statycznym modelu produkcji bez efektu skali podwojenie produkcji
+podwaja zużycie surowców i koszt zmienny. Podobnie w zadaniu diety
+lub doboru mieszanki nawozów ilość każdego składnika jest sumą
+jego ilości w poszczególnych produktach. Przy znanych stopach zwrotu
+$r_j$, niezależnych od wielkości inwestycji $x_j$, zysk wynosi
+$\sum_j r_jx_j$. We wszystkich tych przykładach można użyć modelu
+liniowego. Ceny i koszty mogą zależeć od okresu, o ile znamy je z góry.
+Jeśli niektóre dobra są niepodzielne, otrzymujemy zadanie całkowitoliczbowe
+lub mieszane.
+
+\begin{definicja}
+Dostawcy $A_1,\ldots,A_m$ dysponują ilościami $a_1,\ldots,a_m$
+pewnego produktu. Odbiorcy $B_1,\ldots,B_n$ zgłaszają zapotrzebowanie
+$b_1,\ldots,b_n$. Wszystkie te liczby są nieujemne. Koszt przewozu
+jednostki od $A_i$ do $B_j$ wynosi $c_{ij}$. Macierz $X=(x_{ij})$,
+gdzie $x_{ij}\ge0$ jest ilością wysyłaną na tej trasie, nazywamy
+\emph{planem transportowym}.
+
+W \emph{zbilansowanym zagadnieniu transportowym} szukamy planu
+minimalizującego łączny koszt
+\[
+  K_C(X)=\sum_{i=1}^{m}\sum_{j=1}^{n} c_{ij}x_{ij}
+\]
+przy pełnym wykorzystaniu podaży i zaspokojeniu popytu, czyli
+\begin{align*}
+  \sum_{j=1}^n x_{ij}&=a_i &&(i=1,\ldots,m), \tag{Z1}\\
+  \sum_{i=1}^m x_{ij}&=b_j &&(j=1,\ldots,n). \tag{Z2}
+\end{align*}
+\end{definicja}
+
+\begin{fakt}
+Jeżeli wszystkie trasy są dostępne, plan spełniający (Z1) i (Z2)
+istnieje wtedy i tylko wtedy, gdy podaż i popyt są równe, tj.
+\[
+  \sum_i a_i=\sum_j b_j.
+\]
+\end{fakt}
+
+\begin{proof}
+Sumując (Z1) po $i$ i (Z2) po $j$, w obu przypadkach otrzymujemy
+$\sum_{i,j}x_{ij}$. Odwrotnie, niech $T$ oznacza wspólną sumę.
+Jeśli $T=0$, wystarczy plan zerowy. Gdy $T>0$, kładziemy
+$x_{ij}=a_i b_j/T$. Wówczas $\sum_jx_{ij}=a_i$ i $\sum_ix_{ij}=b_j$.
+\end{proof}
+
+Jeżeli podaż przewyższa popyt, dodajemy fikcyjnego odbiorcę, który
+przyjmie całą nadwyżkę. Wysyłka do niego oznacza niewykorzystanie części
+podaży. Przy niedoborze dodajemy fikcyjnego dostawcę o podaży równej
+brakującej ilości. Każda jego dostawa oznacza niezaspokojony popyt.
+Na fikcyjnych trasach przyjmujemy koszt zerowy, o ile nie przewidziano
+opłat za nadwyżki lub niedobory. Jeżeli cały popyt musi być pokryty
+z rzeczywistych dostaw, niedobór oznacza sprzeczność.
+
+\subsection{Plan początkowy i poprawa planu}
+
+Zagadnienie transportowe jest zadaniem PL. Możemy też skorzystać
+ze szczególnej postaci ograniczeń. W pierwszej fazie szukamy
+dopuszczalnego planu bazowego. W drugiej zmieniamy bazę tak, by zachować
+bilanse i nie zwiększać kosztu. W przypadku degeneracji zmiana bazy
+może pozostawić koszt bez zmian.
+
+\begin{przyklad}
+Wyznaczyć najtańszy plan transportu dla danych
+\[
+  A=(4,3),\qquad B=(2,5),\qquad
+  C=\begin{pmatrix}5&1\\2&4\end{pmatrix}.
+\]
+\end{przyklad}
+
+\noindent\emph{Rozwiązanie.}
+Zaczynamy od lewego górnego pola. Wysyłamy $2$ jednostki od $A_1$
+do $B_1$, pozostałe $2$ od $A_1$ do $B_2$ oraz $3$ od $A_2$ do $B_2$.
+Aby zmniejszyć dostawę $x_{11}$ o jednostkę, musimy zwiększyć
+$x_{12}$ i $x_{21}$ o jednostkę oraz o tyle samo zmniejszyć $x_{22}$.
+Oszczędzamy wtedy $5+4-1-2=6$. Wszystkie plany otrzymamy, kładąc
+$t=x_{11}$ i korzystając z bilansów. Mamy
+\[
+  X(t)=\begin{pmatrix}t&4-t\\2-t&1+t\end{pmatrix},
+  \qquad 0\le t\le2,\qquad K_C(X(t))=12+6t.
+\]
+Plan początkowy $X(2)$ kosztuje $24$. Minimum wynosi $12$ i osiągamy
+je dla $X(0)$.
+
+\subsection{Zmiana jednostek i kosztów}
+
+\begin{fakt}
+Niech $X$ będzie planem optymalnym dla danych $(A,B,C)$, $K$ jego
+kosztem, a $T$ łączną podażą. Niech $\alpha>0$, $d\in\R$ oraz
+$J$ będzie macierzą samych jedynek. W modelu z towarem podzielnym
+zachodzą następujące zależności.
+\[
+\begin{array}{lccc}
+  \toprule
+  \text{Zmiana} & \text{Nowe dane} & \text{Plan optymalny}&\text{Koszt}\\
+  \midrule
+  \text{Waluta} & (A,B,\alpha C)& X & \alpha K\\
+  \text{Jednostka towaru} & (\alpha A,\alpha B,C/\alpha)&\alpha X&K\\
+  \text{Dopłata jednostkowa} & (A,B,C+dJ)&X&K+dT\\
+  \bottomrule
+\end{array}
+\]
+\end{fakt}
+
+\begin{proof}
+Dla dowolnego dopuszczalnego planu $Y$ mamy
+$K_{\alpha C}(Y)=\alpha K_C(Y)$ oraz
+$K_{C+dJ}(Y)=K_C(Y)+d\sum_{i,j}y_{ij}=K_C(Y)+dT$.
+W obu przypadkach porządek kosztów się zachowuje. W drugim wierszu
+tabeli odwzorowanie $Y\mapsto\alpha Y$ jest bijekcją między zbiorami
+planów dopuszczalnych. Ponadto $K_{C/\alpha}(\alpha Y)=K_C(Y)$.
+\end{proof}
+
+Na przykład przejściu od kilogramów do kwintali odpowiada
+$\alpha=1/100$. W ostatnim wierszu $d$ może oznaczać koszt załadunku,
+rozładunku lub ubezpieczenia każdej przewożonej jednostki.
+
+\subsection{Odmiany zagadnienia transportowego}
+
+\begin{enumerate}
+  \item \emph{Przydział.} Każdego z $n$ pracowników przydzielamy do
+    jednej z $n$ maszyn. Przy $a_i=b_j=1$ oraz $x_{ij}\in\{0,1\}$
+    w każdym wierszu i kolumnie planu stoi dokładnie jedna jedynka.
+    Im gorzej pracownik $i$ radzi sobie z maszyną $j$, tym większy
+    przypisujemy koszt $c_{ij}$.
+  \item \emph{Przeładunki.} Możemy przewozić towar także między dostawcami
+    lub między odbiorcami. W każdym punkcie bilansujemy różnicę między
+    wysyłką a dostawą. Dla dostawcy wynosi ona $a_i$, dla odbiorcy
+    $-b_j$, a w punkcie pośrednim $0$. Przewóz do tego samego punktu
+    nie zmienia bilansu, więc przy nieujemnych kosztach można go pominąć.
+  \item \emph{Trasy zabronione.} Dla zakazanej pary $(i,j)$ dokładamy
+    $x_{ij}=0$ albo usuwamy zmienną. Inny sposób polega na przypisaniu
+    takiej trasie bardzo wysokiego kosztu. Wymaga on uzasadnienia
+    wysokości kary.
+  \item \emph{Transport wieloetapowy.} Towar ma przejść przez magazyny.
+    Jeśli $y_{ik}$ jest ilością wysłaną do magazynu $k$, $z_{kj}$
+    ilością z niego wydaną, a $q_k$ jego pojemnością, to wymagamy
+    \[
+      \sum_i y_{ik}=\sum_j z_{kj}\le q_k.
+    \]
+    Minimalizujemy sumę kosztów obu etapów, zachowując bilanse
+    dostawców i odbiorców.
+\end{enumerate}
+
+\begin{uwaga}
+Jeśli koszty dozwolonych tras należą do $[0,c_{\max}]$ i wielkości
+przewozów są całkowite, wystarczy kara jednostkowa $M>Tc_{\max}$.
+Każdy plan korzystający z zakazanej trasy kosztuje wtedy co najmniej
+$M$, a każdy plan bez takich tras najwyżej $Tc_{\max}$. Jeżeli mimo to
+optymalny plan korzysta z trasy zakazanej, nie da się jednocześnie
+uniknąć wszystkich zakazanych tras.
+
+Bez dobrego oszacowania kary wniosek może być fałszywy. Dla dwóch
+pracowników i dwóch maszyn niech $c_{11}=M$, $c_{22}=0$,
+$c_{12}=c_{21}=0{,}6M$, gdzie $M>0$. Zastąpienie zakazu $x_{11}=0$
+kosztem $M$ daje w optimum przydział po przekątnej, bo $M<1{,}2M$.
+Przydział poza przekątną spełnia jednak zakaz.
+\end{uwaga}
+
+\section{Modelowanie zapasów}
+\label{sec:zapasy}
+
+\begin{definicja}
+W miesiącach $i=1,\ldots,N$ znamy popyt $p_i$. Oznaczmy przez $x_i$
+wielkość produkcji, a przez $m_i$ zapas na \emph{początku} miesiąca $i$.
+Po zaspokojeniu popytu zostaje
+\begin{equation}
+  m_{i+1}=m_i+x_i-p_i,\qquad
+  0\le x_i\le X_{\max},\quad 0\le m_{i+1}\le M_{\max}.
+  \label{eq:bilans-magazynu}
+\end{equation}
+Wielkości $X_{\max}$ i $M_{\max}$ oznaczają odpowiednio miesięczną
+zdolność produkcyjną i pojemność magazynu. Dany jest zapas
+początkowy $0\le m_1\le M_{\max}$. Możemy dodatkowo narzucić stan
+końcowy $m_{N+1}$. Przy koszcie produkcji
+$\varphi_i(x_i)$ i koszcie $M$ przechowania jednostki przez miesiąc
+minimalizujemy
+\[
+  \sum_{i=1}^N\bigl(\varphi_i(x_i)+M m_{i+1}\bigr).
+\]
+\end{definicja}
+
+Znając $m_1$ i decyzje $x_i$, wyznaczamy z~\eqref{eq:bilans-magazynu}
+wszystkie zapasy. Istotnie,
+\[
+  m_{i+1}=m_1+\sum_{k=1}^i(x_k-p_k).
+\]
+Zadanie jest liniowe, gdy $\varphi_i(x)=c_ix+d_i$, bo stałą $\sum_i d_i$
+możemy pominąć przy wyborze planu. Obejmuje to koszt stały zależny
+tylko od miesiąca, a także stałą cenę jednostkową.
+Opłata za uruchomienie produkcji, pobierana tylko dla $x_i>0$,
+wymaga odrębnego ujęcia. Przy dodatniej opłacie $d_i$ wystarczy zmienna
+binarna $y_i$, warunek $x_i\le X_{\max}y_i$ i koszt $c_ix_i+d_iy_i$.
+Dla $x_i>0$ musimy przyjąć $y_i=1$, a dla $x_i=0$ opłaca się wziąć $y_i=0$.
+
+\begin{przyklad}
+W dwóch miesiącach popyt wynosi kolejno $2$ i $5$, a jednostkowe
+koszty produkcji $3$ i $5$. Niech $X_{\max}=4$, $M_{\max}=2$, $M=1$.
+Magazyn ma być pusty na początku i na końcu.
+\end{przyklad}
+
+\noindent\emph{Rozwiązanie.}
+Dla $t=m_2$ mamy $x_1=2+t$ oraz $x_2=5-t$.
+W drugim miesiącu możemy wyprodukować najwyżej $4$, więc $t\ge1$.
+Z pojemności magazynu i zdolności produkcyjnej wynika $t\le2$.
+Łączny koszt to
+\[
+  3(2+t)+t+5(5-t)=31-t.
+\]
+Optymalny plan wynosi $(x_1,x_2)=(4,3)$, a minimalny koszt $29$.
+
+\subsection{Produkcja jako transport w czasie}
+
+Dla $m_1=m_{N+1}=0$ oraz liniowych kosztów produkcji $c_i x_i$ niech
+$x_{ij}$ oznacza ilość wyprodukowaną w miesiącu $i$ na potrzeby
+miesiąca $j$. Przyjmujemy $x_{ij}\ge0$ i zabraniamy tras $i>j$, gdyż
+późniejsza produkcja nie może pokryć wcześniejszego popytu. Wtedy
+\[
+  \sum_{j=i}^N x_{ij}\le X_{\max},\qquad
+  \sum_{i=1}^j x_{ij}=p_j,\qquad
+  \sum_{i\le k<j} x_{ij}\le M_{\max}\quad (1\le k\le N).
+\]
+Ostatnia suma to zapas pozostający po miesiącu $k$. Niewykorzystane
+moce produkcyjne możemy skierować do fikcyjnego odbiorcy. Jednostka
+wysłana z $i$ do $j$ spędza w magazynie $j-i$ miesięcy. Łączny koszt
+wynosi zatem
+\[
+  \sum_{1\le i\le j\le N}\bigl(c_i+(j-i)M\bigr)x_{ij}.
+\]
+Każdy taki plan daje dopuszczalny plan produkcji przez zsumowanie wierszy.
+Odwrotnie, przy danym planie produkcji można kolejno pokrywać popyt
+z dostępnych partii, zapisując miesiąc ich wytworzenia. Bilans gwarantuje,
+że w żadnym kroku nie zabraknie towaru. Zapas początkowy można potraktować
+jako dodatkową dostawę dostępną przed pierwszym miesiącem, a wymagany
+zapas końcowy jako dodatkowy popyt po ostatnim miesiącu.
+
+\subsection{Programowanie dynamiczne}
+
+Przy dowolnej postaci kosztu produkcji można oprzeć obliczenia na stanie
+magazynu. Niech $V_i(m)$ będzie kresem dolnym kosztów od miesiąca $i$
+do końca, gdy rozpoczynamy ten miesiąc z zapasem $m$.
+Kładziemy $V_{N+1}(m)=0$ dla dopuszczalnego stanu końcowego,
+a $V_{N+1}(m)=+\infty$ dla pozostałych stanów. Oznaczmy
+\[
+  D_i(m)=\{x\in[0,X_{\max}]\colon 0\le m+x-p_i\le M_{\max}\}.
+\]
+
+\begin{fakt}
+Przyjmując $\inf\varnothing=+\infty$, otrzymujemy
+\[
+ V_i(m)=\inf_{x\in D_i(m)}
+ \bigl(\varphi_i(x)+M(m+x-p_i)+V_{i+1}(m+x-p_i)\bigr).
+\]
+\end{fakt}
+
+\begin{proof}
+Grupujemy dopuszczalne plany według pierwszej decyzji $x$.
+W danej grupie koszt miesiąca $i$ jest ustalony, a od następnego miesiąca
+mamy dokładnie zadanie ze stanem początkowym $m+x-p_i$. Kres dolny
+w grupie daje wyrażenie w nawiasie. Pozostaje wziąć kres dolny po grupach.
+\end{proof}
+
+Dla całkowitych danych ilościowych i decyzji wystarczy obliczyć skończoną
+tabelę wartości, zaczynając od końca i rozważając wyłącznie całkowite $x$.
+Zapamiętane decyzje minimalizujące pozwalają odtworzyć plan od $m_1$.
+Przy wielkościach ciągłych każdy krok może wymagać osobnej minimalizacji.
+Jeśli koszty są ciągłe, stany końcowe są ustalone lub dowolne,
+a plan dopuszczalny istnieje, minimum jest osiągane, bo zbiór planów
+jest domknięty i ograniczony.
+
+\section{Układanie harmonogramu}
+\label{sec:harmonogram}
+
+Dla $m$ grup, $n$ nauczycieli, $p$ przedziałów czasowych i $s$ sal
+wprowadzamy zmienne binarne $x_{ijk\ell}$. Zmienna jest równa $1$,
+gdy grupa $i$ ma zajęcia z nauczycielem $j$ w terminie $k$ w sali $\ell$.
+Niech $G_{ij}$ oznacza wymaganą liczbę godzin grupy $i$ z nauczycielem $j$.
+Zakładamy, że jeden przedział odpowiada jednej godzinie zajęć.
+
+\begin{align*}
+  \sum_{j,\ell}x_{ijk\ell}&\le1
+    &&\text{dla każdej grupy $i$ i terminu $k$,}\\
+  \sum_{i,\ell}x_{ijk\ell}&\le1
+    &&\text{dla każdego nauczyciela $j$ i terminu $k$,}\\
+  \sum_{i,j}x_{ijk\ell}&\le1
+    &&\text{dla każdej sali $\ell$ i terminu $k$,}\\
+  \sum_{k,\ell}x_{ijk\ell}&=G_{ij}
+    &&\text{dla każdej pary $(i,j)$.}
+\end{align*}
+Pierwsze trzy warunki wykluczają kolizje. Czwarty zapewnia realizację
+programu. Gdy trzeba rozróżniać przedmioty tego samego nauczyciela,
+dodajemy indeks przedmiotu i rozpisujemy wymagane liczby godzin.
+Liczba indeksów służy wyłącznie opisowi zmiennych i nie wpływa na
+liniowość modelu. Podobnie układamy harmonogram obron prac dyplomowych.
+
+\begin{przyklad}[Preferowane godziny i okienka]
+Dla wag $w_{ijk\ell}$ można maksymalizować
+$\sum_{i,j,k,\ell} w_{ijk\ell}x_{ijk\ell}$. Jak uwzględnić również
+przerwy między zajęciami?
+\end{przyklad}
+
+\noindent\emph{Rozwiązanie.}
+Niech $h_{ik}=\sum_{j,\ell}x_{ijk\ell}$ oznacza zajętość grupy $i$.
+Dla każdych trzech godzin $a<k<b$ tego samego dnia żądamy
+\[
+  y_{ik}\ge h_{ia}+h_{ib}-h_{ik}-1,\qquad y_{ik}\in\{0,1\}.
+\]
+Jeżeli grupa ma zajęcia przed i po wolnej godzinie $k$, to prawa strona
+dla pewnych $a,b$ wynosi $1$. W pozostałych przypadkach wystarcza
+$y_{ik}=0$. Odejmując od funkcji celu $\lambda\sum_{i,k}y_{ik}$
+dla $\lambda>0$, w optimum płacimy zatem za każdą godzinę okienka.
+
+Niech jedna grupa ma odbyć dwie lekcje z jednym nauczycielem w jednej
+sali. Trzem kolejnym godzinom przypisano wagi $4,1,3$. Bez kary
+wygralibyśmy $4+3=7$ punktów, wybierając godziny pierwszą i trzecią.
+Dla $\lambda=3$ wyniki par $(1,2)$, $(1,3)$ i $(2,3)$ wynoszą kolejno
+$5,4,4$, więc optymalne są dwie pierwsze godziny.
+
+\section{Metoda cięć Gomory'ego}
+\label{sec:gomory}
+
+W metodzie podziału i ograniczeń z jednego zadania tworzyliśmy dwa.
+Możemy też pozostawić jedno zadanie i dopisać do niego nierówność.
+Ma ona wykluczyć bieżące niecałkowite optimum relaksacji, a zachować
+wszystkie punkty dopuszczalne PLC. Taką nierówność nazywamy
+\emph{cięciem}.
+
+\subsection{Wyprowadzenie cięcia ułamkowego}
+
+Rozwiążmy relaksację i zapiszmy jej optymalną tablicę w konwencji
+z rozdziału~\ref{chap:sympleks}. Przez $w_i$ oznaczamy zmienne bazowe,
+a przez $v_j$ niebazowe. Zakładamy na razie, że w zadaniu całkowitoliczbowym
+\emph{wszystkie} te zmienne mają wartości całkowite. Dla całkowitych
+$A,b$ zmienne uzupełniające $u=b-Ax$ są całkowite razem z $x$.
+Przy wymiernych danych wystarczy najpierw pomnożyć każdy wiersz
+ograniczeń przez wspólny dodatni mianownik.
+
+Wybieramy wiersz
+\begin{equation}
+  w_i+\sum_{j=1}^n h_{ij}v_j=h_{i0},
+  \qquad h_{i0}\notin\Z.
+  \label{eq:gomory-wiersz}
+\end{equation}
+Jeżeli jest kilka takich wierszy, zgodnie z konwencją wykładu bierzemy
+największe $i$. Dla $a\in\R$ oznaczmy $\{a\}=a-\lfloor a\rfloor$.
+W szczególności $\{-1/4\}=3/4$.
+
+\begin{twierdzenie}[Cięcie ułamkowe Gomory'ego]
+Każde dopuszczalne rozwiązanie całkowitoliczbowe spełnia nierówność
+\begin{equation}
+  \sum_{j=1}^n\{h_{ij}\}v_j\ge\{h_{i0}\}.
+  \label{eq:gomory-ciecie}
+\end{equation}
+Bieżące rozwiązanie bazowe relaksacji tej nierówności nie spełnia.
+\end{twierdzenie}
+
+\begin{proof}
+Ponieważ $v_j\ge0$, ze wzoru~\eqref{eq:gomory-wiersz} mamy
+\[
+  w_i+\sum_{j=1}^n\lfloor h_{ij}\rfloor v_j
+  \le w_i+\sum_{j=1}^n h_{ij}v_j=h_{i0}.
+\]
+W rozwiązaniu całkowitoliczbowym lewa strona jest całkowita.
+Możemy więc zastąpić prawą stronę przez $\lfloor h_{i0}\rfloor$.
+Po wprowadzeniu zmiennej uzupełniającej $w_{m+1}\ge0$ otrzymujemy
+\[
+  w_i+\sum_{j=1}^n\lfloor h_{ij}\rfloor v_j+w_{m+1}
+  =\lfloor h_{i0}\rfloor.
+\]
+Nowa zmienna także jest całkowita. Odejmując~\eqref{eq:gomory-wiersz},
+dostajemy
+\begin{equation}
+  w_{m+1}+\sum_{j=1}^n(\lfloor h_{ij}\rfloor-h_{ij})v_j
+     =\lfloor h_{i0}\rfloor-h_{i0}.
+  \label{eq:gomory-nowy-wiersz}
+\end{equation}
+Nieujemność $w_{m+1}$ jest równoważna~\eqref{eq:gomory-ciecie}.
+W bieżącym rozwiązaniu bazowym $v=0$, a $\{h_{i0}\}>0$, co kończy dowód.
+\end{proof}
+
+Wzór~\eqref{eq:gomory-nowy-wiersz} daje ostatni wiersz powiększonej tablicy
+\[
+ \begin{array}{r|rrr||l}
+   1&-v_1&\cdots&-v_n&\\ \hline\hline
+   h_{00}&h_{01}&\cdots&h_{0n}&=z\\ \hline
+   h_{10}&h_{11}&\cdots&h_{1n}&=w_1\\
+   \vdots&\vdots&&\vdots&\vdots\\
+   h_{i0}&h_{i1}&\cdots&h_{in}&=w_i\\
+   \vdots&\vdots&&\vdots&\vdots\\
+   h_{m0}&h_{m1}&\cdots&h_{mn}&=w_m\\ \hline
+   -\{h_{i0}\}&-\{h_{i1}\}&\cdots&-\{h_{in}\}&=w_{m+1}
+ \end{array}
+\]
+i $w_{m+1}=-\{h_{i0}\}<0$ przy $v=0$. Stara baza przestała być
+dopuszczalna. Ponownie rozwiązujemy PL, zaczynając od przywrócenia
+dopuszczalności. Jeśli nowa relaksacja jest sprzeczna, to również
+PLC jest sprzeczne. Jeśli jej rozwiązanie optymalne jest całkowite,
+to na mocy faktu~\ref{fakt:relaksacja} jest optymalne dla PLC.
+W przeciwnym razie wyznaczamy kolejne cięcie.
+
+\subsection{Dwa kolejne cięcia}
+
+\begin{przyklad}
+Rozwiązać zadanie z przykładu~\ref{prz:plc-podzial} metodą Gomory'ego.
+\end{przyklad}
+
+\noindent\emph{Rozwiązanie.}
+Wprowadzamy $u_1=8-x_1-2x_2$ oraz $u_2=12-3x_1+4x_2$.
+Najpierw w miejsce $u_2$ wchodzi $x_1$, następnie w miejsce $u_1$
+wchodzi $x_2$. Tablica początkowa i optymalna dla relaksacji mają postać
+\[
+ \renewcommand{\arraystretch}{1.35}
+ \begin{array}{r|rr||l}
+  1&-x_1&-x_2&\\ \hline\hline
+  0&-3&-1&=z\\ \hline
+  8&1&2&=u_1\\
+  12&3&-4&=u_2
+ \end{array}
+ \qquad\longrightarrow\qquad
+ \begin{array}{r|rr||l}
+  1&-u_1&-u_2&\\ \hline\hline
+  18&\frac32&\frac12&=z\\ \hline
+  \frac65&\frac3{10}&-\frac1{10}&=x_2\\
+  \frac{28}5&\frac25&\frac15&=x_1
+ \end{array}
+\]
+Drugą tablicę można także odtworzyć bez wykonywania piwotyzacji.
+Wystarczy rozwiązać względem $x_1,x_2$ układ
+\[
+  x_1+2x_2=8-u_1,\qquad 3x_1-4x_2=12-u_2.
+\]
+Podwojenie pierwszego równania i dodanie drugiego daje
+$5x_1=28-2u_1-u_2$. Po podstawieniu do pierwszego równania
+otrzymujemy $10x_2=12-3u_1+u_2$. Wartość $z=18$ przy $u_1=u_2=0$
+jest całkowita, lecz obie decyzje są ułamkowe.
+
+\smallskip
+\noindent\emph{Pierwsze cięcie.}
+Wybieramy drugi wiersz ograniczeń. Dostajemy
+\[
+  \frac25u_1+\frac15u_2\ge\frac35,\qquad
+  u_3=-\frac35+\frac25u_1+\frac15u_2=5-x_1.
+\]
+Zatem pierwsze cięcie jest równoważne nierówności $x_1\le5$.
+Z nowego wiersza wyliczamy $u_2=3-2u_1+5u_3$ i podstawiamy
+do pozostałych równań. Otrzymujemy
+\[
+ \renewcommand{\arraystretch}{1.35}
+ \begin{array}{r|rr||l}
+  1&-u_1&-u_3&\\ \hline\hline
+  \frac{33}2&\frac12&\frac52&=z\\ \hline
+  \frac32&\frac12&-\frac12&=x_2\\
+  5&0&1&=x_1\\
+  3&2&-5&=u_2
+ \end{array}
+\]
+Ponieważ $z=33/2-u_1/2-5u_3/2$, maksimum nowej relaksacji
+osiągamy dla $u_1=u_3=0$. Wciąż mamy $x_2=3/2$.
+
+\smallskip
+\noindent\emph{Drugie cięcie.}
+W wierszu $x_2$ oba współczynniki mają część ułamkową $1/2$,
+gdyż $\lfloor-1/2\rfloor=-1$. Stąd
+\[
+  \frac12u_1+\frac12u_3\ge\frac12,\qquad
+  u_4=\frac{u_1+u_3-1}{2}=6-x_1-x_2.
+\]
+Wyznaczamy $u_1=1-u_3+2u_4$. Po podstawieniu dostajemy
+\[
+ \begin{array}{r|rr||l}
+  1&-u_3&-u_4&\\ \hline\hline
+  16&2&1&=z\\ \hline
+  1&-1&1&=x_2\\
+  5&1&0&=x_1\\
+  1&-1&2&=u_1\\
+  1&-7&4&=u_2
+ \end{array}
+\]
+Teraz $z=16-2u_3-u_4\le16$, a dla $u_3=u_4=0$ otrzymujemy
+$(x_1,x_2)=(5,1)$. Jest to ten sam wynik co na
+rysunku~\ref{rys:plc-podzial}.
+
+\newpage
+\subsection{Zmienne ciągłe w wierszu cięcia}
+
+\begin{uwaga}
+W programowaniu mieszanym pomijamy niecałkowite wartości tych zmiennych
+bazowych, które mogą być ciągłe. Trzeba też sprawdzić, jakie zmienne
+\emph{niebazowe} występują w wybranym wierszu. Rozważmy równanie
+$w+v=1/2$, gdzie $w$ jest nieujemną liczbą całkowitą, a $v$ dowolną
+nieujemną liczbą rzeczywistą. Punkt $(0,1/2)$ jest dopuszczalny.
+Zastosowanie~\eqref{eq:gomory-ciecie} dałoby
+$0\ge1/2$, bo $\{1\}=0$. W dowodzie nie wolno było zaokrąglić prawej
+strony, skoro lewa mogła przyjąć wartość niecałkowitą.
+\end{uwaga}
+
+\begin{fakt}[Cięcie dla zadania mieszanego]
+Niech w~\eqref{eq:gomory-wiersz} zmienna $w_i$ ma być całkowita
+i niech $f=\{h_{i0}\}\in(0,1)$. Dla każdej całkowitoliczbowej zmiennej
+$v_j$ wybieramy $k_j\in\Z$, na przykład $k_j=\lfloor h_{ij}\rfloor$,
+a dla każdej ciągłej kładziemy $k_j=0$. Niech $a_j=h_{ij}-k_j$.
+Poprawnym cięciem jest
+\[
+  \sum_{a_j>0}\frac{a_j}{f}v_j
+  +\sum_{a_j<0}\frac{-a_j}{1-f}v_j\ge1.
+\]
+\end{fakt}
+
+\begin{proof}
+W każdym rozwiązaniu dopuszczalnym zadania mieszanego liczba
+$w_i+\sum_j k_j v_j$ jest całkowita. Zatem
+$\sum_j a_jv_j=h_{i0}-(w_i+\sum_j k_jv_j)$ jest albo co najmniej $f$,
+albo co najwyżej $f-1$. W pierwszym przypadku suma dodatnich składników
+wynosi co najmniej $f$, a w drugim suma wartości bezwzględnych składników
+ujemnych wynosi co najmniej $1-f$. Po podzieleniu przez odpowiednią liczbę
+otrzymujemy żądaną nierówność. Dla $v=0$ jej lewa strona znika,
+więc cięcie usuwa bieżące rozwiązanie bazowe.
+\end{proof}
+
+Dla równania $w+v=1/2$ otrzymujemy teraz $2v\ge1$, co zachowuje
+rozwiązanie $(0,1/2)$ i odcina punkt $(1/2,0)$.
+
+\begin{przyklad}[Powrót do zadania mieszanego]
+Wyznaczyć cięcie dla przykładu~\ref{prz:plc-mieszane}, w którym
+jedynie $x_2$ musi być całkowite.
+\end{przyklad}
+
+\noindent\emph{Rozwiązanie.}
+Niech $u_1=42-7x_1-6x_2$ i $u_2=5x_1-4x_2$. Są to zmienne ciągłe.
+W punkcie $P$ z rysunku~\ref{rys:plc-krata} obie są zerowe.
+Eliminujemy $x_1$, obliczając $5u_1+7u_2=210-58x_2$. Wiersz zmiennej
+bazowej $x_2$ ma więc postać
+\[
+  x_2+\frac5{58}u_1+\frac7{58}u_2=\frac{105}{29}.
+\]
+Mamy $k_1=k_2=0$ i $f=18/29$. Ponieważ oba współczynniki są dodatnie,
+cięcie sprowadza się do nierówności
+\[
+  \frac5{58}u_1+\frac7{58}u_2\ge\frac{18}{29},
+  \qquad\text{czyli}\qquad x_2\le3.
+\]
+W ten sposób jednym cięciem otrzymaliśmy dokładnie tę granicę, którą
+dał podział względem $x_2$. Optimum nowej relaksacji to $M=(24/7,3)$.

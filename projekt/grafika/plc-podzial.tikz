@@ -1,0 +1,13 @@
+\begin{tikzpicture}[x=1cm,y=1cm,font=\small,
+  wynik/.style={draw,inner xsep=7pt,inner ysep=5pt,fill=white},
+  warunek/.style={midway,fill=white,inner sep=2pt}]
+  \node[wynik] (P) at (0,0) {$\bigl(\frac{28}5,\frac65\bigr),\quad z=18$};
+  \node[wynik] (L) at (-2.5,-2.25) {$\bigl(5,\frac32\bigr),\quad z=\frac{33}2$};
+  \node[wynik] (R) at (2.5,-2.25) {zbiór pusty};
+  \node[wynik,thick] (LL) at (-5,-4.5) {$(5,1),\quad z=16$};
+  \node[wynik] (LR) at (0,-4.5) {$(4,2),\quad z=14$};
+  \draw (P)--node[warunek] {$x_1\le 5$}(L);
+  \draw (P)--node[warunek] {$x_1\ge 6$}(R);
+  \draw (L)--node[warunek] {$x_2\le 1$}(LL);
+  \draw (L)--node[warunek] {$x_2\ge 2$}(LR);
+\end{tikzpicture}

@@ -1,0 +1,13 @@
+\begin{tikzpicture}[x=1cm,y=1cm,font=\small,
+    punkt/.style={circle,fill=black,inner sep=1.6pt}]
+  \node[punkt,label=above:I] (start) at (0,0) {};
+  \node[punkt,label=left:II] (orzel) at (-2.6,-1.3) {};
+  \node[punkt,label=right:II] (reszka) at (2.6,-1.3) {};
+  \draw (start)--node[above left]{$O$}(orzel)
+        (start)--node[above right]{$R$}(reszka);
+  \draw[densely dashed] (orzel)--node[midway,fill=white]{zbiór informacyjny}(reszka);
+  \foreach \wez/\x/\u/\v in {orzel/-2.6/{-1,1}/{1,-1},reszka/2.6/{1,-1}/{-1,1}}{
+    \draw (\wez)--node[above left]{$O$}({\x-1.25},-2.6) node[below]{$(\u)$}
+          (\wez)--node[above right]{$R$}({\x+1.25},-2.6) node[below]{$(\v)$};
+  }
+\end{tikzpicture}

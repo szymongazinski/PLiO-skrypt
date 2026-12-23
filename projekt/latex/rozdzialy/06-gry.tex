@@ -1,0 +1,798 @@
+% Źródło: wyklad8.pdf, „Wykład 8 i 9”. Materiał nie rozdziela obu spotkań.
+\chapter{Teoria gier i programowanie dynamiczne}
+\label{chap:gry}
+
+\section{Strategie i równowaga Nasha}
+\label{sec:strategie}
+
+W kółku i krzyżyku gracz może zacząć od zajęcia środka planszy.
+Co zrobi, gdy przeciwnik odpowie w rogu? A co, gdy zajmie pole
+przy krawędzi? Pierwszy ruch to za mało, by opisać strategię.
+
+\begin{definicja}
+\emph{Strategią czystą} nazywamy plan postępowania gracza w każdej
+sytuacji, w której może on podejmować decyzję. W grze jednoczesnej,
+w której każdy gracz podejmuje tylko jedną decyzję, wystarczy podać
+jego wybór.
+\end{definicja}
+
+\begin{przyklad}[Nietypowa aukcja]
+Licytujemy monetę dwuzłotową. Nie ma górnego ograniczenia ofert.
+Najwyżej licytujący dostaje monetę, ale dwaj najlepsi licytujący
+płacą kwoty, które zaoferowali. Czy po przekroczeniu wartości
+monety dalsze podbijanie stawki może się opłacić?
+\end{przyklad}
+
+\noindent\emph{Rozwiązanie.}
+Przypuśćmy, że naszą ofertę $1{,}90$~zł przebito ofertą $2$~zł.
+Jeśli aukcja skończy się teraz, stracimy $1{,}90$~zł. Jeśli podbijemy
+do $2{,}10$~zł i wygramy, stracimy tylko $0{,}10$~zł. Rywal stanie
+wtedy przed podobnym wyborem. Rachunek wyjaśnia, skąd bierze się
+pokusa dalszej licytacji. Nie przesądza, czy rywal spasuje.
+
+Przykładem strategii jest reguła, by zawsze podbijać najwyższą ofertę
+rywala o $10$~gr, o ile nowa oferta nie przekroczy ustalonego limitu,
+a w pozostałych sytuacjach pasować. Dla pierwszej oferty przyjmujemy
+cenę wyjściową równą zeru. Sama kwota $2{,}10$~zł opisuje tylko jedną
+decyzję.
+
+\begin{definicja}
+\emph{Grę $n$-osobową w postaci strategicznej} opisuje trójka
+\[
+  \Gamma=\bigl(N,(X_i)_{i\in N},(F_i)_{i\in N}\bigr),
+  \qquad X=\prod_{i\in N}X_i,
+\]
+gdzie $N=\{1,\ldots,n\}$ jest zbiorem graczy, $X_i$ jest niepustym
+zbiorem strategii czystych gracza $i$, a $F_i\colon X\to\R$ jest jego
+\emph{funkcją wypłaty}. Wektor $x=(x_1,\ldots,x_n)\in X$ nazywamy
+\emph{profilem strategii}. Piszemy $(y_i,x_{-i})$ na oznaczenie
+profilu powstałego z $x$ przez zastąpienie $x_i$ przez $y_i$.
+\end{definicja}
+
+\begin{uwaga}
+Wypłata wyraża użyteczność wyniku dla danego gracza. Przykładowo
+dla majątku $w>0$ można przyjąć $u(w)=\log w$. Podwojenie majątku
+daje wtedy przyrost $\log 2$, niezależnie od początkowej kwoty.
+Preferencje mogą też dotyczyć dóbr pozapieniężnych. Gracz może
+odrzucić każdą zapłatę za dożywotnią utratę wolności.
+\end{uwaga}
+
+\begin{definicja}
+Profil $x^*\in X$ jest \emph{równowagą Nasha w strategiach czystych},
+gdy dla każdego $i\in N$ i każdego $y_i\in X_i$ zachodzi
+\[
+  F_i(x^*)\geq F_i(y_i,x^*_{-i}).
+\]
+Żaden gracz nie może więc zwiększyć swojej wypłaty, zmieniając
+jednostronnie strategię.
+\end{definicja}
+
+\begin{definicja}
+\emph{Strategia mieszana} (zrandomizowana) gracza $i$ to rozkład
+prawdopodobieństwa $\mu_i$ na zbiorze $X_i$. Gracz losuje według niego
+strategię czystą. Jeśli $X_i$ ma $k$ elementów, to po ich ponumerowaniu
+utożsamiamy $\mu_i$ z wektorem ze zbioru
+\[
+  \Delta_k=\left\{p\in\R^k\colon p_j\geq 0,\quad
+          \sum_{j=1}^k p_j=1\right\}.
+\]
+Współrzędna $p_j$ to prawdopodobieństwo wyboru $j$-tej strategii.
+\end{definicja}
+
+Przy niezależnych losowaniach i całkowalnych wypłatach przyjmujemy
+\[
+  F_i(\mu)=\int_X F_i(x)\,d(\mu_1\otimes\cdots\otimes\mu_n)(x),
+  \qquad \mu=(\mu_1,\ldots,\mu_n).
+\]
+W grze skończonej, oznaczając masę punktu $a$ przez $\mu_j(a)$,
+dostajemy
+\[
+  F_i(\mu)=\sum_{x\in X} F_i(x)\prod_{j=1}^n\mu_j(x_j).
+\]
+Przy wielokrotnym niezależnym powtarzaniu tej samej gry wartość
+oczekiwana opisuje średnią wypłatę w długiej serii rozgrywek.
+
+\begin{definicja}
+Profil $\mu^*$ jest \emph{równowagą Nasha w strategiach mieszanych},
+jeżeli dla każdego $i\in N$ i każdej strategii mieszanej $\nu_i$
+gracza $i$ zachodzi
+\[
+  F_i(\mu^*)\geq F_i(\nu_i,\mu^*_{-i}).
+\]
+Strategię czystą $a$ utożsamiamy z rozkładem skupionym w punkcie $a$.
+\end{definicja}
+
+\begin{fakt}
+\label{fakt:nash-nosnik}
+W grze skończonej wystarczy sprawdzić odstępstwa do strategii czystych.
+W równowadze każdy gracz losuje wyłącznie spośród swoich najlepszych
+odpowiedzi na strategie pozostałych graczy.
+\end{fakt}
+
+\begin{proof}
+Przy ustalonych $\mu_{-i}$ mamy
+\[
+  F_i(\nu_i,\mu_{-i})=\sum_{a\in X_i}\nu_i(a)F_i(a,\mu_{-i})
+  \leq \max_{a\in X_i}F_i(a,\mu_{-i}).
+\]
+Średnia ważona jest równa maksimum dokładnie wtedy, gdy każda
+wartość o dodatniej wadze jest równa temu maksimum.
+\end{proof}
+
+\begin{twierdzenie}[Nash, 1950]
+\label{tw:nash}
+Każda skończona gra $n$-osobowa ma równowagę Nasha w strategiach
+mieszanych.
+\end{twierdzenie}
+
+\begin{proof}
+Niech $K=\prod_{i\in N}\Delta_{|X_i|}$. Dla profilu $p\in K$
+mierzymy dodatnią część zysku gracza $i$ z przejścia na strategię
+czystą $a$,
+\[
+  g_{ia}(p)=\max\{0,F_i(a,p_{-i})-F_i(p)\},
+  \qquad G_i(p)=\sum_{a\in X_i}g_{ia}(p).
+\]
+Do prawdopodobieństw dodajemy te zyski i ponownie normalizujemy
+każdy rozkład. Otrzymujemy odwzorowanie $T\colon K\to K$ dane wzorem
+\[
+  T_{ia}(p)=\frac{p_i(a)+g_{ia}(p)}{1+G_i(p)}.
+\]
+Rzeczywiście, współrzędne są nieujemne i dla każdego $i$ sumują się
+do jedności. Wypłaty oczekiwane są wielomianami w prawdopodobieństwach,
+więc $T$ jest ciągłe. Zbiór $K$ jest niepusty, zwarty i wypukły
+w przestrzeni euklidesowej. Z twierdzenia Brouwera o punkcie stałym
+istnieje zatem $p^*\in K$ takie, że $T(p^*)=p^*$.
+
+W punkcie stałym $g_{ia}(p^*)=p_i^*(a)G_i(p^*)$. Gdyby $G_i(p^*)>0$,
+to dla każdej strategii $a$ używanej z dodatnim prawdopodobieństwem
+mielibyśmy $F_i(a,p^*_{-i})>F_i(p^*)$. Ich średnia ważona byłaby
+większa od siebie samej. Stąd $G_i(p^*)=0$ dla każdego $i$,
+więc żadne odstępstwo do strategii czystej nie daje zysku.
+Teza wynika z faktu~\ref{fakt:nash-nosnik}.
+\end{proof}
+
+\section{Dwuosobowe gry macierzowe}
+\label{sec:gry-macierzowe}
+
+Gracz I wybiera wiersz $i$, a gracz II kolumnę $j$. Parę macierzy
+wypłat $(A,B)$ o wymiarach $m\times n$ zapisujemy zwykle w jednej
+tabeli, wpisując w pole $(i,j)$ parę $(a_{ij},b_{ij})$.
+Aby znaleźć równowagi czyste, zaznaczamy w każdej kolumnie największe
+pierwsze współrzędne, a w każdym wierszu największe drugie współrzędne.
+Szukamy pól zaznaczonych dwukrotnie.
+
+\begin{przyklad}[Gra w cykora]
+Dwaj kierowcy jadą na zderzenie. Każdy wybiera jazdę prosto ($J$)
+lub ustąpienie ($T$). Znaleźć równowagi gry o wypłatach
+\[
+  \begin{array}{c|cc}
+     & J & T\\ \hline
+   J &(-1,-1)&(2,1)\\
+   T &(1,2)&(0,0)
+  \end{array}
+\]
+\end{przyklad}
+
+\noindent\emph{Rozwiązanie.}
+Na $J$ najlepiej odpowiedzieć $T$, a na $T$ najlepiej odpowiedzieć
+$J$. Otrzymujemy dwie równowagi czyste $(J,T)$ i $(T,J)$.
+Każdy kierowca woli tę, w której sam jedzie prosto. Warunek równowagi
+nie rozstrzyga, kto ustąpi.
+
+Jeśli rywal jedzie prosto z prawdopodobieństwem $q$, to wypłaty
+za $J$ i $T$ wynoszą odpowiednio
+\[
+  -q+2(1-q)=2-3q,\qquad q.
+\]
+Obie decyzje są równie dobre tylko dla $q=1/2$. Z symetrii otrzymujemy
+jeszcze jedną równowagę, w której każdy losuje obie decyzje z równymi
+prawdopodobieństwami. Innych równowag nie ma, bo na każdą strategię
+czystą istnieje tylko jedna najlepsza odpowiedź.
+
+\begin{przyklad}[Dylemat więźnia]
+Dwóch włamywaczy podejrzanych o rozbój przesłuchuje się osobno.
+Obaj mogą milczeć ($M$) albo zeznawać przeciwko wspólnikowi ($S$).
+Gdy obaj milczą, każdy dostaje rok za inne przewinienia. Gdy zeznają
+obaj, dostają po trzy lata. Gdy zeznaje jeden, wychodzi na wolność,
+a drugi dostaje pięć lat. Przyjmując za wypłatę liczbę lat więzienia
+ze znakiem minus, otrzymujemy
+\[
+  \begin{array}{c|cc}
+     & M & S\\ \hline
+   M &(-1,-1)&(-5,0)\\
+   S &(0,-5)&(-3,-3)
+  \end{array}
+\]
+\end{przyklad}
+
+\noindent\emph{Rozwiązanie.}
+Wobec milczenia wspólnika lepiej zeznawać, bo $0>-1$.
+Wobec jego zeznań także lepiej zeznawać, bo $-3>-5$.
+Ścisła przewaga pozostaje przy dowolnej mieszance decyzji wspólnika.
+Jedyną równowagą jest $(S,S)$, choć w $(M,M)$ obaj wyszliby na wolność
+o dwa lata wcześniej.
+
+\begin{definicja}
+Gra $(A,-A)$ jest \emph{grą o sumie zerowej}. Oznaczamy ją przez
+$\Gamma(A)$. Dla strategii mieszanych zapisanych jako wektory kolumnowe
+$p\in\Delta_m$ i $q\in\Delta_n$ wypłata gracza I wynosi
+\[
+  u(p,q)=p^{\mathsf T}Aq=\sum_{i,j}p_i a_{ij}q_j.
+\]
+Gracz I maksymalizuje $u$, a gracz II ją minimalizuje. Równowagę Nasha
+$(p^*,q^*)$ nazywamy tu \emph{punktem siodłowym}. Spełnia ona
+\begin{equation}
+  u(p,q^*)\leq u(p^*,q^*)\leq u(p^*,q)
+  \qquad(p\in\Delta_m,\ q\in\Delta_n).
+  \label{eq:siodlo}
+\end{equation}
+\end{definicja}
+
+\begin{przyklad}[Odgadywanie]
+\label{przykl:odgadywanie}
+Gracz I w tajemnicy wybiera orła ($O$) albo reszkę ($R$).
+Gracz II odgaduje wynik. Za trafienie dostaje od pierwszego jednostkę,
+za pomyłkę płaci mu jednostkę. Znaleźć równowagę w grze
+\[
+  \begin{array}{c|cc}
+     & O & R\\ \hline
+   O &(-1,1)&(1,-1)\\
+   R &(1,-1)&(-1,1)
+  \end{array}
+  \qquad
+  A=\begin{pmatrix}-1&1\\1&-1\end{pmatrix}.
+\]
+\end{przyklad}
+
+\noindent\emph{Rozwiązanie.}
+W każdym polu przegrywający może zmienić decyzję i wygrać.
+Macierz wypłat gracza II to $-A$, z jedynkami na przekątnej.
+Nie ma równowagi czystej. Gdy gracz I rzuca symetryczną monetą,
+gracz II otrzymuje średnio zero zarówno za $O$, jak i za $R$.
+Nie oznacza to jeszcze, że dowolny wybór gracza II daje równowagę.
+Jeżeli zgaduje on $O$ z prawdopodobieństwem $q$, gracz I może
+uzyskać za $O$ lub $R$ odpowiednio
+\[
+  1-2q\qquad\text{lub}\qquad 2q-1.
+\]
+Przy $q\ne 1/2$ jedna z tych liczb jest dodatnia. Podobnie gracz II
+może wykorzystać każde odstępstwo pierwszego od rozkładu jednostajnego.
+Jedyną równowagą są więc dwa niezależne rzuty symetryczną monetą.
+Wypłaty oczekiwane wynoszą $(0,0)$.
+
+\begin{przyklad}[Papier, kamień, nożyce]
+Gracze pokazują jednocześnie po jednym symbolu. Papier pokonuje kamień,
+kamień pokonuje nożyce, nożyce pokonują papier. Za wygraną otrzymuje
+się $1$, za remis $0$, a za przegraną $-1$. Zapisać macierz gry
+i wyznaczyć równowagi.
+\end{przyklad}
+
+\noindent\emph{Rozwiązanie.}
+W kolejności $P,K,N$ macierz wypłat pierwszego gracza ma postać
+\[
+  A=\begin{pmatrix}
+    0&1&-1\\
+    -1&0&1\\
+    1&-1&0
+  \end{pmatrix}.
+\]
+Każdy ustalony symbol można pokonać, więc w każdym polu przynajmniej
+jeden gracz może poprawić wynik. Rozkład jednostajny gwarantuje każdemu
+średnio zero przeciw dowolnej strategii. Zatem w równowadze wypłata
+wynosi zero. Przeciw rozkładowi $q$ gracza II wypłaty czystych strategii
+gracza I to
+\[
+  q_K-q_N,\qquad q_N-q_P,\qquad q_P-q_K.
+\]
+Żadna z nich nie może być dodatnia, a ich suma wynosi zero.
+Stąd $q_P=q_K=q_N=1/3$. Tak samo dla gracza I. Obaj losują zatem
+jednostajnie i jest to jedyna równowaga.
+
+\section{Wartość gry i dualność}
+\label{sec:wartosc-gry}
+
+\begin{definicja}
+W grze $\Gamma(A)$ \emph{dolną i górną wartością w strategiach
+czystych} nazywamy odpowiednio liczby
+\[
+  v'_1=\max_i\min_j a_{ij},
+  \qquad
+  v'_2=\min_j\max_i a_{ij}.
+\]
+Wybierając odpowiedni wiersz, gracz I zapewnia sobie przynajmniej
+$v'_1$. Wybierając odpowiednią kolumnę, gracz II ogranicza wypłatę
+pierwszego z góry przez $v'_2$. Sam gwarantuje sobie co najmniej $-v'_2$.
+\end{definicja}
+
+\begin{twierdzenie}
+Zachodzi $v'_1\leq v'_2$. Równość zachodzi wtedy i tylko wtedy,
+gdy gra ma punkt siodłowy w strategiach czystych.
+\end{twierdzenie}
+
+\begin{proof}
+Dla wszystkich $i,j$ mamy
+\[
+  \min_k a_{ik}\leq a_{ij}\leq\max_l a_{lj}.
+\]
+W nierówności między skrajnymi wyrażeniami bierzemy najpierw maksimum
+po $i$, potem minimum po $j$. Otrzymujemy $v'_1\leq v'_2$.
+
+Jeśli $v'_1=v'_2$, wybierzmy wiersz $i^*$ realizujący maksimum
+w definicji $v'_1$ i kolumnę $j^*$ realizującą minimum w definicji
+$v'_2$. Wtedy
+\[
+  a_{ij^*}\leq v'_2=v'_1\leq a_{i^*j}
+  \qquad\text{dla wszystkich }i,j.
+\]
+W szczególności $a_{i^*j^*}=v'_1$, więc jest to punkt siodłowy.
+Odwrotnie, w punkcie siodłowym element $a_{i^*j^*}$ jest najmniejszy
+w swoim wierszu i największy w swojej kolumnie. Stąd
+$v'_1\geq a_{i^*j^*}\geq v'_2$.
+\end{proof}
+
+W grze w odgadywanie każdy wiersz ma minimum $-1$, a każda kolumna
+maksimum $1$. Możliwość losowania usuwa tę różnicę.
+
+\begin{definicja}
+\emph{Dolna i górna wartość w strategiach mieszanych} wynoszą
+\[
+  v_1=\max_{p\in\Delta_m}\min_j p^{\mathsf T}a_{\cdot j},
+  \qquad
+  v_2=\min_{q\in\Delta_n}\max_i a_{i\cdot}q,
+\]
+gdzie $a_{\cdot j}$ to $j$-ta kolumna, a $a_{i\cdot}$ to $i$-ty
+wiersz macierzy $A$.
+\end{definicja}
+
+Dla ustalonego $p$ wypłata $u(p,q)$ jest średnią ważoną liczb
+$p^{\mathsf T}a_{\cdot j}$. Jej minimum po $q$ osiągamy na jednej
+z kolumn. Analogicznie maksimum po $p$ osiągamy na jednym z wierszy.
+Stąd
+\[
+  v_1=\max_p\min_q u(p,q),\qquad v_2=\min_q\max_p u(p,q).
+\]
+
+\begin{twierdzenie}[O minimaksie, von Neumann]
+\label{tw:minimaks}
+Każda skończona gra dwuosobowa o sumie zerowej ma \emph{wartość}
+$v=v_1=v_2$. Dowolna para strategii realizujących odpowiednio $v_1$
+i $v_2$ jest punktem siodłowym.
+\end{twierdzenie}
+
+\begin{proof}
+Gracz I może zapewnić sobie co najmniej $\lambda$ wtedy i tylko wtedy,
+gdy jego wypłata przeciw każdej kolumnie jest nie mniejsza niż
+$\lambda$. Gracz II może ograniczyć ją do $\eta$, gdy spełnia
+analogiczny warunek dla wszystkich wierszy. Otrzymujemy zadania
+\begin{equation}
+  \begin{aligned}
+    \text{(P)}\quad &\max\ \lambda\\
+    &-\sum_{i=1}^m p_i a_{ij}+\lambda\leq 0
+         &&(j=1,\ldots,n),\\
+    &\sum_{i=1}^m p_i=1,\quad p_i\geq0,\quad\lambda\in\R
+  \end{aligned}
+  \label{eq:gra-prymalna}
+\end{equation}
+oraz
+\begin{equation}
+  \begin{aligned}
+    \text{(D)}\quad &\min\ \eta\\
+    &-\sum_{j=1}^n a_{ij}q_j+\eta\geq 0
+         &&(i=1,\ldots,m),\\
+    &\sum_{j=1}^n q_j=1,\quad q_j\geq0,\quad\eta\in\R.
+  \end{aligned}
+  \label{eq:gra-dualna}
+\end{equation}
+Ich wartości optymalne to odpowiednio $v_1$ i $v_2$.
+
+Sprawdźmy dualność tych zadań. Nierównościom w~\eqref{eq:gra-prymalna}
+odpowiadają mnożniki $q_j\geq0$, a równości mnożnik $\eta$ dowolnego
+znaku. Istotnie, po rozpisaniu równości na dwie przeciwne nierówności
+różnica ich nieujemnych mnożników może być dowolną liczbą $\eta$.
+Kolumna zmiennej $p_i\geq0$ daje warunek
+$-\sum_j a_{ij}q_j+\eta\geq0$. Kolumna zmiennej $\lambda$ dowolnego
+znaku daje równość $\sum_j q_j=1$, bo podstawienie
+$\lambda=\lambda^+-\lambda^-$ z $\lambda^\pm\ge0$ prowadzi do dwóch
+przeciwnych nierówności dualnych. Prawe strony ograniczeń dają
+funkcję celu $0\cdot\sum_j q_j+1\cdot\eta=\eta$. To dokładnie
+zadanie~\eqref{eq:gra-dualna}.
+
+Oba zadania są dopuszczalne. Wystarczą dowolne rozkłady $p,q$
+oraz $\lambda=\min_{i,j}a_{ij}$ i $\eta=\max_{i,j}a_{ij}$.
+Z wniosku~\ref{wn:dualnosc-przypadki} oba osiągają optimum
+i $v_1=v_2=v$. Dla strategii optymalnych $p^*,q^*$ mamy
+\[
+  u(p,q^*)\leq v\leq u(p^*,q)
+  \qquad\text{dla wszystkich }p,q.
+\]
+Podstawienie $p=p^*$ i $q=q^*$ daje $u(p^*,q^*)=v$.
+Jest to warunek~\eqref{eq:siodlo}.
+\end{proof}
+
+\begin{przyklad}[Program liniowy dla odgadywania]
+W przykładzie~\ref{przykl:odgadywanie} oznaczmy przez $p$
+prawdopodobieństwo wyboru orła przez gracza I.
+Ograniczenia zadania~\eqref{eq:gra-prymalna} mają postać
+\[
+  \lambda\leq 1-2p,\qquad \lambda\leq 2p-1,\qquad 0\leq p\leq1.
+\]
+Po dodaniu dwóch pierwszych nierówności dostajemy $2\lambda\leq0$.
+Wartość $\lambda=0$ osiągamy dla $p=1/2$. Dualnie dla
+prawdopodobieństwa $q$ wyboru orła przez gracza II mamy
+$\eta\geq 1-2q$ oraz $\eta\geq 2q-1$. Minimum wynosi $0$ dla $q=1/2$.
+\end{przyklad}
+
+\begin{uwaga}
+W grze o sumie niezerowej maksymalizacja wypłaty jednego gracza
+na ogół nie oznacza minimalizacji wypłaty drugiego. Poprzednia para
+zadań traci więc zastosowanie. Dla gier skończonych istnieją inne
+algorytmy wyznaczania równowag. Na przykład w grze dwumacierzowej
+można kolejno zakładać, które strategie czyste są używane. Dla
+ustalonej pary takich zbiorów żądamy, aby używane strategie dawały
+jednakową wypłatę, a pozostałe nie dawały większej. Są to warunki
+liniowe na rozkłady przeciwników i wartości wypłat. Dopuszczając
+zerowe prawdopodobieństwa także wewnątrz wybranych zbiorów, uzyskujemy
+zwykły problem dopuszczalności PL. Poza nimi wpisujemy zera.
+Fakt~\ref{fakt:nash-nosnik} uzasadnia tę procedurę.
+\end{uwaga}
+
+\section{Drzewa gier i indukcja wsteczna}
+\label{sec:drzewa-gier}
+
+\begin{definicja}
+W \emph{drzewie gry} korzeń oznacza początek rozgrywki, krawędzie
+odpowiadają ruchom, a liście zakończonym partiom. W każdym węźle
+decyzyjnym wskazujemy gracza, który wybiera następny ruch.
+Gra jest grą z \emph{doskonałą informacją}, gdy gracz mający wykonać
+ruch zna całą dotychczasową historię gry, a zatem wie, w którym
+węźle się znajduje.
+\end{definicja}
+
+\begin{przyklad}[Nienasycone lwy]
+Przed jagnięciem ustawiło się w kolejce $n$ głodnych lwów.
+Głodnego lwa nikt nie zdoła pokonać. Jeśli pierwszy lew zje jagnię,
+osłabnie i sam może paść ofiarą kolejnego lwa. Każdy lew przede
+wszystkim chce przeżyć, a jeżeli jest bezpieczny, woli się najeść.
+Czy jagnię ocaleje?
+\end{przyklad}
+
+\noindent\emph{Rozwiązanie.}
+Jeden lew zje jagnię bez ryzyka. Przy dwóch lwach pierwszy wie,
+że po zjedzeniu jagnięcia padłby ofiarą drugiego, więc nie zje.
+Ogólnie, jeśli pierwszy lew zje, sam zajmie miejsce jagnięcia,
+a za nim pozostanie $n-1$ głodnych lwów. Oznaczmy przez $L(n)$
+zdanie, że pierwszy z $n$ lwów zje ofiarę. Mamy
+\[
+  L(1)\text{ jest prawdziwe},\qquad
+  L(n)\ \Longleftrightarrow\ \neg L(n-1)\quad(n\geq2).
+\]
+Przez indukcję jagnię ocaleje dokładnie wtedy, gdy $n$ jest parzyste.
+Zakładamy przy tym, że lwy znają preferencje i sposób rozumowania
+pozostałych oraz że nie można ominąć poprzednika.
+
+\begin{definicja}
+Strategia jest \emph{wygrywająca}, jeżeli zapewnia wygraną niezależnie
+od posunięć przeciwnika. Zgodnie z terminologią wykładu grę nazywamy
+\emph{niesprawiedliwą}, gdy któryś gracz ma strategię wygrywającą,
+a \emph{czczą}, gdy żaden jej nie ma i obaj mogą zagwarantować sobie
+co najmniej remis.
+\end{definicja}
+
+\begin{twierdzenie}[Zermelo, 1912]
+\label{tw:zermelo}
+W szachach ze skończonym drzewem gry zachodzi dokładnie jedna z trzech
+możliwości. Strategię wygrywającą mają białe, strategię wygrywającą
+mają czarne albo obie strony mogą zapewnić sobie co najmniej remis.
+To samo dotyczy każdej dwuosobowej gry o skończonym drzewie,
+z doskonałą informacją, bez losowości, w której gracze wykonują ruchy
+pojedynczo, a wynikiem jest wygrana jednej ze stron lub remis.
+\end{twierdzenie}
+
+\begin{proof}
+Przypiszmy liściom wartości $1,0,-1$ odpowiednio za wygraną gracza I,
+remis i wygraną gracza II. Niech $D(s)$ oznacza zbiór bezpośrednich
+następników węzła $s$. Idąc od liści do korzenia, obliczamy
+\begin{equation}
+  W(s)=
+  \begin{cases}
+    \displaystyle\max_{t\in D(s)}W(t),&\text{gdy wybiera gracz I},\\[4pt]
+    \displaystyle\min_{t\in D(s)}W(t),&\text{gdy wybiera gracz II}.
+  \end{cases}
+  \label{eq:indukcja-wsteczna}
+\end{equation}
+Wykażemy przez indukcję po wysokości poddrzewa, że gracz I może
+zagwarantować wynik co najmniej $W(s)$, a gracz II może ograniczyć
+wynik pierwszego do co najwyżej $W(s)$.
+
+W liściu teza jest oczywista. Jeśli wybiera gracz I, to przechodząc
+do następnika o największej wartości, gwarantuje sobie tę wartość
+z założenia indukcyjnego. Gracz II widzi wybrany ruch i po każdym
+wyborze potrafi ograniczyć wynik do wartości wybranego następnika,
+a więc co najwyżej do maksimum. Dla ruchu gracza II rozumowanie
+jest symetryczne. W korzeniu jedna z liczb $1,-1,0$ wyznacza zatem
+odpowiedni przypadek. Gwarancje obu stron wykluczają pozostałe dwa.
+\end{proof}
+
+\begin{przyklad}[Końcówka partii w kółko i krzyżyk]
+\label{przykl:kolko}
+Gracz I stawia krzyżyki, a gracz II kółka. Ruch należy do gracza I.
+Wolne pola oznaczmy przez $a,b,c$. Które pole należy zająć?
+\[
+  \begin{array}{c|c|c}
+    X&X&O\\ \hline
+    O&O&a\\ \hline
+    X&b&c
+  \end{array}
+\]
+\end{przyklad}
+
+\noindent\emph{Rozwiązanie.}
+Po ruchu na $b$ albo $c$ przeciwnik może od razu wygrać,
+zajmując $a$ i zamykając środkowy wiersz. Jeśli wybierze drugie
+z wolnych pól, ostatni ruch krzyżyków da remis. Po zajęciu $a$
+przez gracza I obie odpowiedzi kółek prowadzą do remisu.
+Rysunek~\ref{rys:gry-kolko} przedstawia wszystkie te warianty.
+
+\begin{figure}[H]
+  \centering
+  \input{../grafika/gry-kolko.tikz}
+  \caption{Drzewo końcówki. Litery na krawędziach oznaczają zajmowane
+    pola, a liczby obok plansz podają wartość pozycji dla krzyżyków.}
+  \label{rys:gry-kolko}
+\end{figure}
+
+Dla kolejnych decyzji gracza I otrzymujemy więc
+\[
+  W_a=\min(0,0)=0,\quad
+  W_b=\min(-1,0)=-1,\quad
+  W_c=\min(-1,0)=-1.
+\]
+W korzeniu mamy $\max(0,-1,-1)=0$. Tylko ruch na $a$ zapewnia remis.
+
+\begin{przyklad}[Od pustej planszy]
+Ponumerujmy pola wierszami od $1$ do $9$. Z dokładnością do obrotów
+i odbić pierwszy krzyżyk można postawić w rogu, na środku boku
+lub w środku planszy. Czy któryś z tych ruchów zapewnia wygraną?
+\end{przyklad}
+
+\noindent\emph{Rozwiązanie.}
+Stosujemy wzór~\eqref{eq:indukcja-wsteczna} do całej gry.
+Wystarczy policzyć każdą osiągalną planszę raz, gdyż z liczby
+symboli wynika, kto ma wykonać ruch.
+\begin{enumerate}
+  \item Wpisujemy pustą planszę do zbioru $S_0$. Dla
+    $k=0,\ldots,8$ z każdej niezakończonej planszy w $S_k$
+    tworzymy po jednej planszy dla każdego wolnego pola. Wpisujemy
+    tam $X$ dla parzystego $k$ lub $O$ dla nieparzystego $k$.
+    Wyniki umieszczamy w zbiorze $S_{k+1}$ bez powtórzeń.
+  \item Dla $k=9,8,\ldots,0$ przeglądamy $S_k$. Trzy jednakowe
+    symbole w wierszu, kolumnie lub na przekątnej dają wynik $1$
+    dla krzyżyków albo $-1$ dla kółek. Pełnej planszy bez zwycięzcy
+    przypisujemy $0$. W pozostałych przypadkach bierzemy maksimum
+    lub minimum z wartości wyliczonych już w $S_{k+1}$.
+\end{enumerate}
+Dla kontroli liczby plansz w kolejnych zbiorach wynoszą
+\[
+  \begin{array}{c|rrrrrrrrrr}
+    k &0&1&2&3&4&5&6&7&8&9\\ \hline
+    |S_k|&1&9&72&252&756&1260&1520&1140&390&78
+  \end{array}
+\]
+Razem jest ich $5478$. Ostatnie dwa kroki rachunku można odczytać
+z poniższej tabeli. Wpisano wartości po dwóch ruchach. Kreska
+oznacza pole już zajęte.
+\[
+  \begin{array}{c|rrrrrrrrr|c}
+    X\backslash O&1&2&3&4&5&6&7&8&9&\min\\ \hline
+    1&-&1&1&1&0&1&1&1&1&0\\
+    2&0&-&0&1&0&1&1&0&1&0\\
+    5&0&1&0&1&-&1&0&1&0&0
+  \end{array}
+\]
+Na przykład na otwarcie w rogu trzeba odpowiedzieć środkiem, zaś
+na otwarcie w środku wystarczy odpowiedzieć dowolnym rogiem.
+Maksimum z minimów wierszy wynosi $0$. Przy optymalnej grze obu
+stron partia kończy się remisem. Jest to gra czcza.
+
+\subsection{Co widzi gracz podejmujący decyzję?}
+
+\begin{przyklad}[Odgadywanie jako gra w postaci ekstensywnej]
+W grze z przykładu~\ref{przykl:odgadywanie} drugi gracz podejmuje
+decyzję po pierwszym, lecz nie widzi jego wyboru. Na
+rysunku~\ref{rys:gry-informacja} linia przerywana łączy dwa węzły,
+których gracz II nie odróżnia. Tworzą one jeden \emph{zbiór
+informacyjny}.
+\begin{figure}[H]
+  \centering
+  \input{../grafika/gry-informacja.tikz}
+  \caption{Odgadywanie. W obu węzłach gracza II obowiązuje ta sama
+    reguła wyboru.}
+  \label{rys:gry-informacja}
+\end{figure}
+Gdyby gracz II widział pierwszy ruch, odpowiadałby $O$ na $O$
+i $R$ na $R$, zapewniając sobie wypłatę $1$. Przy ukrytym ruchu
+ta reguła jest niedostępna. Nie wolno więc brać minimum oddzielnie
+w obu węzłach. Wartość gry dla pierwszego gracza wynosi $0$.
+\end{przyklad}
+
+\begin{uwaga}
+Znajomość reguł i wypłat wszystkich graczy (informacja pełna)
+różni się od obserwowania wszystkich ruchów (informacja doskonała).
+W odgadywaniu reguły i wypłaty są znane, a pierwszy ruch jest ukryty.
+Stosując model, warto sprawdzić, czy gracze postępują racjonalnie,
+znają także cudze strategie dostępne do wyboru i wypłaty dla każdego
+wyniku oraz czy rzeczywiście działają bez kooperacji.
+\end{uwaga}
+
+\section{Programowanie dynamiczne}
+\label{sec:programowanie-dynamiczne}
+
+\begin{definicja}
+Wieloetapową grę jednoosobową nazywamy \emph{procesem decyzyjnym}.
+W rozważanym tu przypadku decyzje podejmujemy przy pełnej znajomości
+stanu i skutków działań. \emph{Programowanie dynamiczne} polega na
+wyznaczaniu wartości optymalnych dla kolejnych podproblemów i korzystaniu
+z obliczonych już wartości, ilekroć powraca ten sam podproblem.
+\end{definicja}
+
+\begin{fakt}[Zasada optymalności]
+Załóżmy, że proces kończy się po skończonej liczbie etapów, w każdym
+stanie niekońcowym mamy skończony niepusty zbiór decyzji, a koszt
+drogi jest sumą kosztów ruchów. Niech stan $s$ zawiera wszystkie
+informacje potrzebne do ustalenia dalszych możliwości i kosztów,
+w tym w razie potrzeby numer etapu. Jeśli ruch do $t$ kosztuje
+$c(s,t)$, to minimalny pozostały koszt wynosi
+\[
+  C(s)=\min_{t\in D(s)}\bigl(c(s,t)+C(t)\bigr),
+  \qquad C(s)=0\ \text{w stanie końcowym}.
+\]
+\end{fakt}
+
+\begin{proof}
+Każda droga zaczynająca się od przejścia do $t$ kosztuje co najmniej
+$c(s,t)+C(t)$. Tę wartość osiąga się, wybierając po pierwszym ruchu
+optymalną drogę z $t$. Wystarczy zatem wybrać najmniejszą z otrzymanych
+sum. Końcowy odcinek drogi optymalnej musi być optymalny, bo w przeciwnym
+razie można by go zastąpić tańszym i obniżyć koszt całej drogi.
+\end{proof}
+
+\subsection{Minimalny koszt sklejania sąsiednich par}
+
+\begin{przyklad}
+\label{przykl:sklejanie}
+Dany jest ciąg nieujemnych liczb $p_1,\ldots,p_n$. W jednym kroku
+zastępujemy dwie sąsiednie liczby ich sumą i płacimy koszt równy
+tej sumie. Szukamy najtańszego sposobu doprowadzenia ciągu do jednej
+liczby. Rozwiązać zadanie dla ciągu $4,3,3,5$.
+\end{przyklad}
+
+\noindent\emph{Rozwiązanie.}
+W korzeniu drzewa jest $n-1$ możliwych sklejeń, poziom niżej $n-2$
+i tak dalej. Przegląd wszystkich kolejności daje $(n-1)!$ ścieżek.
+W liściach pozostały koszt wynosi zero. Wracając w górę, w każdym
+węźle dodajemy do kosztu danej pary minimalny koszt dalszych sklejeń
+i wybieramy najmniejszy wynik. Dla czterech liczb daje to
+\[
+  \begin{array}{c|c|c|c}
+    \text{pierwsza para}&\text{nowy ciąg}&
+    \text{możliwe sumy kosztów}&\text{minimum}\\ \hline
+    4,3 &(7,3,5)&7+10+15,\quad 7+8+15&30\\
+    3,3 &(4,6,5)&6+10+15,\quad 6+11+15&31\\
+    3,5 &(4,3,8)&8+7+15,\quad 8+11+15&30
+  \end{array}
+\]
+Najtańszy pierwszy ruch kosztuje $6$, lecz daje ostatecznie koszt
+co najmniej $31$. Optymalne jest nawiasowanie $(4+3)+(3+5)$,
+które kosztuje $7+8+15=30$.
+
+Dla dłuższego ciągu wygodniej zapytać o \emph{ostatnie} sklejenie.
+Każdy powstały element jest sumą pewnego spójnego fragmentu
+pierwotnego ciągu. Wprowadźmy oznaczenia
+\[
+  S(i,j)=\sum_{r=i}^j p_r,\qquad
+  C(i,j)=\text{minimalny koszt sklejenia }p_i,\ldots,p_j.
+\]
+Mamy $C(i,i)=0$, a dla $i<j$
+\begin{equation}
+  C(i,j)=S(i,j)+
+    \min_{i\leq k<j}\bigl(C(i,k)+C(k+1,j)\bigr).
+  \label{eq:sklejanie}
+\end{equation}
+Istotnie, ostatnia operacja łączy dwa sąsiednie bloki rozdzielone
+po pozycji $k$ i kosztuje $S(i,j)$. Koszty zbudowania tych bloków
+są co najmniej równe odpowiednim wartościom $C$. Oba minima można
+osiągnąć równocześnie, sklejając bloki niezależnie. Każdy podział
+jest dopuszczalny, więc bierzemy minimum po $k$.
+
+Tablicę wypełniamy według rosnącej długości fragmentu. W naszym
+przykładzie dostajemy
+\[
+ \begin{array}{c|rrrr}
+   i\backslash j&1&2&3&4\\ \hline
+   1&0&7&16&30\\
+   2& &0&6&17\\
+   3& & &0&8\\
+   4& & & &0
+ \end{array}
+ \qquad
+ \begin{aligned}
+   C(1,3)&=10+\min(6,7)=16,\\
+   C(2,4)&=11+\min(8,6)=17,\\
+   C(1,4)&=15+\min(17,7+8,16)=30.
+ \end{aligned}
+\]
+Zapamiętując indeks $k$ osiągający minimum, odtwarzamy nawiasowanie.
+Sumy $S(i,j)$ obliczamy w czasie stałym jako różnice sum początkowych.
+Mamy $O(n^2)$ fragmentów i dla każdego rozważamy co najwyżej $n-1$
+podziałów. Wystarcza zatem $O(n^3)$ operacji i $O(n^2)$ pamięci.
+
+\subsection{Przeszukiwanie stanów i ograniczanie drzewa}
+
+\begin{przyklad}[Kostka Rubika]
+Dla danej konfiguracji kostki chcemy znaleźć ciąg co najwyżej $n$
+ruchów prowadzący do ułożenia kostki albo ustalić, że taki ciąg
+nie istnieje. Każdy dopuszczalny ruch ma koszt $1$.
+\end{przyklad}
+
+\noindent\emph{Rozwiązanie.}
+Zastosujmy \emph{przeszukiwanie wszerz} (BFS), bez wywołań
+rekurencyjnych. Używamy kolejki, z której zdejmujemy elementy
+w kolejności dodawania.
+\begin{enumerate}
+  \item Wstawiamy do kolejki parę złożoną ze stanu początkowego
+    i pustej listy ruchów. Stan początkowy oznaczamy jako odwiedzony.
+  \item Jeśli kolejka jest pusta, nie ma rozwiązania w zadanym limicie.
+    W przeciwnym razie zdejmujemy pierwszą parę $(s,L)$. Gdy kostka
+    w stanie $s$ jest ułożona, zwracamy $L$ i kończymy przeszukiwanie.
+  \item Jeśli $|L|=n$, wracamy do punktu 2. W przeciwnym razie dla
+    każdego ruchu $r$ wykonanego ze stanu $s$ sprawdzamy otrzymany
+    stan $t$. Jeśli jeszcze go nie odwiedziliśmy, zaznaczamy go
+    i dopisujemy na koniec kolejki parę $(t,L\mathbin{\|}r)$,
+    gdzie $L\mathbin{\|}r$ oznacza dopisanie $r$ do listy.
+    Wracamy do punktu 2.
+\end{enumerate}
+Nowe listy trafiają na koniec kolejki, więc wszystkie listy długości
+$k$ rozpatrujemy przed listami długości $k+1$. Pierwsze dojście do
+każdego stanu, w tym do celu, jest najkrótsze. Późniejsze dojście
+nie pozostawi więcej ruchów do wykorzystania, więc można je pominąć.
+
+\begin{uwaga}
+Warunek rozwijania węzła brzmi $|L|<n$. Przy $|L|\leq n$ dopuszczamy
+o jeden ruch za dużo. Już dla $n=0$ moglibyśmy wtedy uznać rozwiązanie
+jednoruchowe. Test celu wykonujemy także dla stanu początkowego.
+Przy wymaganiu \emph{dokładnie} $n$ ruchów sprawdzamy cel na poziomie
+$n$ i za stan uznajemy parę złożoną z konfiguracji i liczby wykonanych
+ruchów. Wcześniejsze dojście do tej samej konfiguracji nie wystarcza
+wtedy do odrzucenia późniejszego.
+\end{uwaga}
+
+\begin{uwaga}[Odcinanie gałęzi]
+Liczba stanów bywa ogromna. Przy nieujemnych kosztach rozważajmy
+najpierw najtańsze dotąd drogi. Jeśli znamy rozwiązanie o koszcie $B$
+i szukamy lepszego, pomijamy drogi, które kosztowały już co najmniej
+$B$. Żadne ich przedłużenie nie będzie tańsze. Przy kosztach ujemnych
+potrzeba osobnego dolnego oszacowania kosztu całej drogi.
+
+W grze dwóch graczy podobną rolę pełnią \emph{cięcia alfa--beta}.
+Jeśli gracz maksymalizujący ma już wybór wart przynajmniej $\alpha$,
+to w badanej alternatywie wystarczy znaleźć odpowiedź przeciwnika
+o wartości co najwyżej $\alpha$. Minimum po wszystkich odpowiedziach
+może być tylko mniejsze lub równe. Analogicznie gracz minimalizujący,
+mając wybór wart co najwyżej $\beta$, może przerwać badanie maksimum
+po znalezieniu wyniku co najmniej $\beta$. Wzdłuż drogi pamiętamy
+najlepsze takie ograniczenia i odcinamy gałąź, gdy $\alpha\geq\beta$.
+\end{uwaga}
+
+\begin{przyklad}[Szachy i inne gry o dużych drzewach]
+Twierdzenie~\ref{tw:zermelo} nie wskazuje, który przypadek zachodzi
+w szachach. Pełne drzewo jest zbyt duże, by je przeszukać. W grach
+z cyklami bez warunku zakończenia może nawet zabraknąć liści,
+od których zaczyna się indukcję wsteczną.
+
+Program szachowy może rozwinąć drzewo do głębokości $n$ półruchów.
+Zakończonym partiom przypisuje rzeczywisty wynik, a pozostałym
+pozycjom $p$ na granicy przeszukiwania ocenę $V(p)$ wyznaczoną
+bez dalszej gry. Wraca do korzenia według~\eqref{eq:indukcja-wsteczna}.
+Jakość wybranego ruchu zależy od głębokości $n$ i funkcji $V$.
+\end{przyklad}

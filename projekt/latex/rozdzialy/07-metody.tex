@@ -1,0 +1,296 @@
+% Wykład 11. Przykłady liczbowe odpowiadają programowi w przyklady/.
+\section{Poszukiwanie minimum w praktyce}
+
+Porównamy metody na tej samej funkcji. W przykładzie obliczeniowym
+drugi kwadrat ma inny znak przy stałej niż w poprzednim przykładzie
+kwadratowym. Teraz przyjmujemy
+\[
+  f(x,y)=(x-1)^2+(y-2)^2+3.
+\]
+Punkt $(1,2)$ jest jedynym minimum globalnym, bo tylko w nim oba
+kwadraty znikają. Znamy zatem wynik, z którym można porównać
+przybliżenia numeryczne.
+
+\begin{przyklad}[Losowa kolejność prób]
+Startujemy w $(1,1)$ z $\delta=1000$ i $\varepsilon=10^{-6}$.
+W każdym obiegu losujemy kolejność czterech kierunków
+$(0,1),(0,-1),(1,0),(-1,0)$ i stosujemy procedurę z~\ref{sec:proby}.
+Zaczynamy już przy $x=1$, więc zmiana samego $x$ nie pomaga.
+Ruch z $y=1$ w górę poprawi wynik, gdy $(\delta-1)^2<1$,
+czyli gdy $0<\delta<2$. Po dziewięciu połowieniach po raz pierwszy
+mamy $\delta=1000/512=1{,}953125$. Wybrane kroki są następujące.
+\begin{center}
+\begin{tabular}{@{}rrr@{}}
+\toprule
+$\delta$ & $y$ po zmianie & $|y-2|$\\
+\midrule
+$1{,}953125$ & $2{,}953125$ & $0{,}953125$\\
+$0{,}9765625$ & $1{,}9765625$ & $0{,}0234375$\\
+$0{,}03051758$ & $2{,}00708008$ & $0{,}00708008$\\
+$0{,}00762939$ & $1{,}99945068$ & $0{,}00054932$\\
+\bottomrule
+\end{tabular}
+\end{center}
+Po 41 obiegach dostajemy $y\approx2{,}00000016$ i $f\approx3$.
+Licznik obiegów obejmuje też próby bez poprawy. W historii punktów
+zapisujemy start i tylko zaakceptowane zmiany. Możemy też użyć
+kierunków $\pm(1,1)$ i $\pm(1,-1)$. Wtedy zmieniają się obie
+współrzędne, a długość przesunięcia wynosi $\sqrt2\,\delta$.
+\end{przyklad}
+
+\section{Metoda sympleksu Neldera--Meada}
+
+\begin{definicja}
+\emph{Sympleksem} w $\R^n$ nazywamy otoczkę wypukłą $n+1$
+afinicznie niezależnych punktów $x_0,\ldots,x_n$. Oznacza to,
+że wektory $x_i-x_0$ dla $i=1,\ldots,n$ są liniowo niezależne.
+Na prostej sympleksem jest odcinek, na płaszczyźnie trójkąt,
+a w przestrzeni trójwymiarowej czworościan.
+\end{definicja}
+
+Tylu wierzchołków potrzeba, by objąć zbiór o niepustym wnętrzu,
+bo $k$ punktów rozpina przestrzeń afiniczną wymiaru co najwyżej $k-1$.
+W tej metodzie przesuwamy i zmniejszamy sympleks próbny, porównując
+wartości dowolnej funkcji w jego wierzchołkach. W algorytmie sympleks
+z rozdziału~\ref{chap:sympleks} zmienialiśmy bazę w zadaniu liniowym.
+
+\subsection{Jedna iteracja}
+
+Zaczynamy najlepiej od sympleksu foremnego lub zbliżonego do foremnego.
+Porządkujemy wierzchołki tak, aby
+$f(x_0)\le f(x_1)\le\ldots\le f(x_n)$. Pomijamy najgorszy punkt $x_n$
+i wyznaczamy środek ciężkości pozostałej ściany oraz kierunek
+\[
+ c=\frac1n\sum_{i=0}^{n-1}x_i,\qquad d=c-x_n.
+\]
+Pierwszą próbą jest \emph{odbicie} $x_r=c+d$. W zależności od wyniku
+wykonujemy jedną z poniższych operacji.
+
+\begin{center}
+ \input{../grafika/nelder-mead.tikz}
+\end{center}
+
+\begin{enumerate}
+ \item Jeżeli $f(x_r)<f(x_0)$, próbujemy \emph{ekspansji} $x_s=c+2d$.
+ Zastępujemy $x_n$ przez $x_s$, gdy $f(x_s)<f(x_r)$, a w przeciwnym
+ przypadku przez $x_r$.
+ \item Jeżeli $f(x_0)\le f(x_r)<f(x_{n-1})$, przyjmujemy $x_r$.
+ \item Jeżeli $f(x_{n-1})\le f(x_r)<f(x_n)$, próbujemy
+ \emph{kontrakcji zewnętrznej} $x_z=c+d/2$. Przyjmujemy ją, gdy
+ $f(x_z)<f(x_r)$. W przeciwnym razie redukujemy sympleks.
+ \item Jeżeli $f(x_r)\ge f(x_n)$, próbujemy
+ \emph{kontrakcji wewnętrznej} $x_w=c-d/2$. Przyjmujemy ją, gdy
+ $f(x_w)<f(x_n)$. W przeciwnym razie redukujemy sympleks.
+\end{enumerate}
+
+Przy \emph{redukcji} zachowujemy $x_0$ i zastępujemy każdy inny
+wierzchołek, wraz z dotychczasowym $x_n$, przez
+\[
+ x_i'=x_0+\tfrac12(x_i-x_0),\qquad i=1,\ldots,n.
+\]
+Ponownie porządkujemy wszystkie wierzchołki. Jeżeli
+$\max_{0\le i\le n}\|x_i-x_0\|<\varepsilon$, zwracamy $x_0$ jako
+przybliżenie. W przeciwnym razie zaczynamy kolejną iterację.
+
+\begin{uwaga}
+Przy numerowaniu od zera porównujemy odbicie najpierw z $x_0$,
+a w drugim przypadku z $x_{n-1}$. Porównanie w drugim przypadku
+z $x_n$ przechwyciłoby również cały trzeci przypadek.
+Wtedy program nigdy nie wykonałby kontrakcji zewnętrznej.
+\end{uwaga}
+
+\begin{przyklad}[Pierwsza iteracja na trójkącie]
+Dla funkcji kwadratowej i $\varepsilon=0{,}01$ wybieramy, jak
+w doświadczeniu z zajęć, wydłużony trójkąt o wierzchołkach
+$(-1,-1)$, $(2,2)$ i $(10{,}5,20+\sqrt3/2)$. Po uporządkowaniu
+\[
+\begin{array}{c|c|r}
+ i&x_i&f(x_i)\\ \hline
+ 0&(2,2)&4\\
+ 1&(-1,-1)&16\\
+ 2&(10{,}5,\ 20+\sqrt3/2)&\approx449{,}177
+\end{array}
+\]
+Środek $c=(0{,}5,0{,}5)$ daje odbicie
+$x_r=2c-x_2=(-9{,}5,-19-\sqrt3/2)$.
+Ponieważ $f(x_r)\approx591{,}373>f(x_2)$, liczymy
+\[
+ x_w=(c+x_2)/2=(5{,}5,\ 10{,}25+\sqrt3/4),\qquad
+ f(x_w)\approx98{,}645.
+\]
+Zastępujemy $x_2$ przez $x_w$. W 21. kroku największa odległość
+od najlepszego wierzchołka spada do około $0{,}00914$. Otrzymujemy
+$x_0\approx(1{,}001248,\ 1{,}996814)$ i $f(x_0)\approx3{,}000012$.
+\end{przyklad}
+
+
+\section{Gradienty sprzężone i zmienna metryka}
+
+Dla kolejnych przybliżeń $x_k$ piszemy $g_k=\nabla f(x_k)$ oraz
+$H_k=Hf(x_k)$. Dopóki $\|g_k\|\ge\varepsilon$, wybieramy kierunek
+spadku $d_k$, minimalizujemy w przybliżeniu
+$\varphi_k(t)=f(x_k+td_k)$ dla $t>0$ i kładziemy
+\[
+  x_{k+1}=x_k+t_k d_k.
+\]
+Metody różnią się informacją, z której korzystają przy wyznaczaniu
+$d_k$. Najszybszy spadek wykorzystuje tylko $-g_k$, metoda Newtona
+rozwiązuje układ $H_kd_k=-g_k$. Można też wykorzystać wyniki
+wcześniejszych kroków.
+
+\subsection{Metoda gradientów sprzężonych}
+
+\begin{definicja}
+Dla $H\succ0$ dwa wektory $d,e$ nazywamy \emph{sprzężonymi względem
+$H$}, jeżeli $d^THe=0$. Jest to prostopadłość w iloczynie skalarnym
+$\langle d,e\rangle_H=d^THe$.
+\end{definicja}
+
+Zaczynamy od $d_0=-g_0$, a dla $k\ge1$ przyjmujemy
+\[
+ d_k=-g_k+\gamma_k d_{k-1}.
+\]
+W wariancie wykorzystującym hesjan żądamy $d_k^TH_kd_{k-1}=0$.
+Po podstawieniu i rozwiązaniu równania względem $\gamma_k$ dostajemy
+\[
+ \gamma_k=\frac{g_k^TH_kd_{k-1}}{d_{k-1}^TH_kd_{k-1}}.
+\]
+Dla $H_k\succ0$ oraz $d_{k-1}\ne0$ mianownik jest dodatni.
+Wariant Polaka--Ribière'a korzysta z samych gradientów,
+\[
+ \gamma_k=\frac{(g_k-g_{k-1})^Tg_k}{g_{k-1}^Tg_{k-1}}.
+\]
+Jeżeli $g_{k-1}=0$, poprzednią iterację należało już zakończyć.
+
+\begin{fakt}
+Po dokładnej minimalizacji wzdłuż $d_{k-1}$ z minimum wewnątrz
+półprostej kierunek $d_k$ jest kierunkiem spadku, o ile $g_k\ne0$.
+\end{fakt}
+\begin{proof}
+Pochodna $\varphi_{k-1}'(t_{k-1})=g_k^Td_{k-1}$ znika.
+Dlatego $g_k^Td_k=-\|g_k\|^2+\gamma_k g_k^Td_{k-1}<0$.
+\end{proof}
+Przy niedokładnym doborze kroku sprawdzamy znak $g_k^Td_k$. Gdy
+nie uzyskaliśmy kierunku spadku, można zacząć ponownie od $-g_k$.
+
+\begin{przyklad}[Dwa kierunki sprzężone]
+Niech $f(x,y)=\tfrac12(x^2+2y^2)$ i $x_0=(2,1)^T$. Wtedy
+$H=\operatorname{diag}(1,2)$, $g_0=(2,2)^T$ oraz $d_0=(-2,-2)^T$.
+Dla tej formy kwadratowej
+$\varphi_k'(t)=g_k^Td_k+t d_k^THd_k$. Stąd
+\[
+ t_0=\frac8{12}=\frac23,\quad
+ x_1=(2/3,-1/3)^T,\quad g_1=(2/3,-2/3)^T.
+\]
+Oba wzory dają $\gamma_1=1/9$. Zatem $d_1=(-8/9,4/9)^T$.
+Rzeczywiście $d_1^THd_0=16/9-16/9=0$ i dla $t_1=3/4$
+otrzymujemy $x_1+t_1d_1=(0,0)^T$. Osiągnęliśmy minimum.
+\end{przyklad}
+
+\subsection{Metoda BFGS}
+
+W metodach zmiennej metryki $d_k=-V_k g_k$, gdzie $V_k$ przybliża
+odwrotność hesjanu. Początkowa macierz $V_0$ jest symetryczna i dodatnio
+określona, zwykle $V_0=I$. Dla przejścia z $x_{k-1}$ do $x_k$ oznaczmy
+\[
+ r=x_k-x_{k-1},\qquad s=g_k-g_{k-1},\qquad V=V_{k-1}.
+\]
+Dla funkcji kwadratowej o stałym hesjanie $H$ zachodzi $s=Hr$.
+To podpowiada, aby wymagać od kolejnego przybliżenia równości
+$V_ks=r$. Wzór Broydena--Fletchera--Goldfarba--Shanno ma postać
+\begin{equation}
+ \label{eq:bfgs}
+ V_k=V+\left(1+\frac{s^TVs}{s^Tr}\right)\frac{rr^T}{s^Tr}
+       -\frac{Vsr^T+rs^TV}{s^Tr}.
+\end{equation}
+
+\begin{twierdzenie}
+Jeżeli $V\succ0$ i $s^Tr>0$, to macierz \eqref{eq:bfgs} jest
+symetryczna, dodatnio określona i spełnia $V_ks=r$.
+\end{twierdzenie}
+\begin{proof}
+Oznaczmy $\rho=1/(s^Tr)$ i $P=I-\rho rs^T$. Wymnożenie nawiasów daje
+\[
+ V_k=PVP^T+\rho rr^T.
+\]
+Widać symetrię. Ponieważ $P^Ts=0$, otrzymujemy
+$V_ks=\rho r(r^Ts)=r$. Dla każdego $u$ mamy
+\[
+ u^TV_ku=(P^Tu)^TV(P^Tu)+\rho(r^Tu)^2\ge0.
+\]
+Jeżeli suma jest zerem, to $r^Tu=0$ i $P^Tu=0$. Ale wówczas
+$P^Tu=u-\rho s(r^Tu)=u$, więc $u=0$.
+\end{proof}
+
+W szczególności $g_k^Td_k=-g_k^TV_kg_k<0$ dla $g_k\ne0$.
+Gdy $s^Tr\le0$, w załączonym programie zachowujemy dotychczasowe $V$.
+Iloczyn $rr^T$ jest macierzą, a $r^Tr$ liczbą. W NumPy dla
+jednowymiarowej tablicy \texttt{r} odpowiadają im odpowiednio
+\texttt{np.outer(r, r)} i \texttt{r @ r}.
+
+\section{Kontrola obliczeń numerycznych}
+
+\begin{przyklad}[Najszybszy spadek i BFGS]
+Wróćmy do $f(x,y)=(x-1)^2+(y-2)^2+3$ i zacznijmy w $x_0=(5,2)^T$.
+Dla $V_0=I$ obie metody mają ten sam pierwszy kierunek
+$d_0=-g_0=(-8,0)^T$. Wzdłuż niego
+\[
+  \varphi_0(t)=(4-8t)^2+3.
+\]
+Zaczynamy od $t=\delta=1$. Ani $t=2$, ani $t=0$ nie dają ściśle
+mniejszej wartości niż $t=1$. Po zmniejszeniu $\delta$ do $1/2$
+próba $t=1/2$ daje $3$. Dalsze połowienia nic już nie zmieniają.
+Otrzymujemy $x_1=(1,2)^T$ i $\|g_1\|=0<0{,}01$.
+
+W BFGS mamy $r=(-4,0)^T$, $s=(-8,0)^T$, $s^Tr=32$ i
+$V_1=\operatorname{diag}(1/2,1)$. Przybliżenie jest już dokładne
+w kierunku, w którym wykonaliśmy krok. Nie uzyskaliśmy jeszcze
+informacji o krzywiźnie w drugim kierunku.
+\end{przyklad}
+
+W procedurze jednowymiarowej badamy najpierw $t+\delta$, potem
+$t-\delta$, jeśli ta druga wartość jest nieujemna. Przyjmujemy pierwszą
+ścisłą poprawę, a gdy jej brak, połowimy $\delta$. Kończymy dla
+$\delta<0{,}001$. Użycie dodatniego gradientu w połączeniu z ujemnym
+$t$ mogłoby dać ten sam punkt, lecz przy $t>0$ potrzebujemy znaku minus.
+Jeśli punkt się nie zmienia mimo dużej normy gradientu, zgłaszamy brak
+postępu. Taki wynik wymaga ponownego zbadania kroku lub kierunku.
+
+\subsection{Pozostałe funkcje testowe}
+
+\begin{enumerate}
+ \item Dla $\sin x+\cos y$ gradient i dwa przebiegi obliczeń
+ podaliśmy przy minimalizacji wzdłuż prostej. Wszystkie minima
+ globalne otrzymujemy dla $x=-\pi/2+2k\pi$ oraz $y=\pi+2l\pi$,
+ gdzie $k,l\in\Z$.
+ \item Dla wielomianu
+ \[
+  f(x,y)=2x^2-1{,}05x^4+\tfrac16x^6+xy+y^2
+ \]
+ mamy $\nabla f=(4x-4{,}2x^3+x^5+y,\ x+2y)^T$.
+ Aby zrozumieć zależność wyniku od startu, zapiszmy
+ \[
+  f(x,y)=(y+x/2)^2+x^2\left(\tfrac74-1{,}05x^2+\tfrac16x^4\right).
+ \]
+ Trójmian w nawiasie, traktowany jako funkcja $x^2$, ma ujemny
+ wyróżnik i dodatni współczynnik wiodący. Jedyne minimum globalne
+ to $(0,0)$ z wartością zero. Na prostej $y=-x/2$ pochodna funkcji
+ jednej zmiennej wynosi $x(x^4-4{,}2x^2+3{,}5)$.
+ Przy przejściu przez większy pierwiastek
+ $x^2=2{,}1+\sqrt{0{,}91}$ trójmian zmienia znak z minusa na plus
+ w miarę wzrostu $x^2$. Daje to dwa dalsze minima lokalne
+ o wartości około $0{,}29864$. Składnik $(y+x/2)^2$ sprawia,
+ że są to minima również na płaszczyźnie.
+ \item Dla $f(x,y)=e^x-x+e^y-y$ mamy
+ $\nabla f=(e^x-1,e^y-1)^T$. Funkcja $e^t-t$ maleje do $t=0$,
+ a następnie rośnie, co wynika ze znaku pochodnej. Zatem minimum
+ globalne wynosi $2$ i jest osiągane tylko w $(0,0)$.
+\end{enumerate}
+
+\begin{uwaga}
+W pliku \href{https://github.com/szymongazinski/PLiO-skrypt/blob/main/projekt/przyklady/optymalizacja.py}{\texttt{optymalizacja.py}}
+można odtworzyć eksperymenty. Dla $m$ punktów płaszczyzny zapisujemy
+$m$ wartości $f$, ale gradienty tworzą tablicę o $m$ wierszach i dwóch
+kolumnach. Opcja \texttt{--wykresy} pokazuje zaakceptowane punkty
+metody prób oraz kolejne trójkąty Neldera--Meada.
+\end{uwaga}

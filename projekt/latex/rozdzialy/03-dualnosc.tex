@@ -1,0 +1,260 @@
+% Źródło: wykład 4.
+\chapter{Dualność w programowaniu liniowym}
+\label{chap:dualnosc}
+
+\section{Zadanie prymalne i zadanie dualne}
+\label{sec:zadanie-dualne}
+
+W przykładzie~\ref{prz:sympleks-odcinek} wystarczy pomnożyć
+nierówność $2x_1+x_2\le 10$ przez $2$, aby otrzymać
+$4x_1+2x_2\le 20$. W ten sposób bez żadnej piwotyzacji
+oszacowaliśmy z góry wartość funkcji celu. Jak znaleźć najlepsze
+oszacowanie, gdy trzeba do tego użyć kilku nierówności?
+
+\begin{definicja}
+Niech $A=(a_{ij})$ będzie macierzą o $m$ wierszach i $n$ kolumnach,
+$b\in\R^m$ wektorem kolumnowym, a $c=(c_1,\ldots,c_n)$
+wektorem wierszowym. Dla \emph{zadania prymalnego} (pierwotnego)
+\begin{equation*}
+ \label{eq:prymalne}
+ \max cx,\qquad Ax\le b,\quad x\ge 0
+ \tag{P}
+\end{equation*}
+\emph{zadaniem dualnym} nazywamy zadanie
+\begin{equation*}
+ \label{eq:dualne}
+ \min b^T y,\qquad A^T y\ge c^T,\quad y\ge 0.
+ \tag{D}
+\end{equation*}
+Każdemu ograniczeniu zadania \eqref{eq:prymalne} odpowiada
+jedna zmienna $y_i$, a każdej zmiennej $x_j$ odpowiada jedno
+ograniczenie zadania \eqref{eq:dualne}. W zapisie sumacyjnym
+otrzymujemy
+\[
+ \begin{array}{ll}
+ \displaystyle\max\sum_{j=1}^n c_jx_j&
+ \displaystyle\min\sum_{i=1}^m b_iy_i\\[6pt]
+ \displaystyle\sum_{j=1}^n a_{ij}x_j\le b_i
+       \quad (1\le i\le m),&
+ \displaystyle\sum_{i=1}^m a_{ij}y_i\ge c_j
+       \quad (1\le j\le n),\\[5pt]
+ x_j\ge 0\quad (1\le j\le n),&
+ y_i\ge 0\quad (1\le i\le m).
+ \end{array}
+\]
+\end{definicja}
+
+\begin{twierdzenie}
+Zadanie dualne do zadania dualnego jest zadaniem prymalnym.
+\end{twierdzenie}
+
+\begin{proof}
+Zmieniamy znak funkcji celu i ograniczeń w \eqref{eq:dualne}.
+Dostajemy zadanie maksymalizacji $-b^T y$ przy
+$-A^T y\le -c^T$ oraz $y\ge 0$. Jego zadanie dualne polega
+na minimalizacji $-cx$ przy $(-A^T)^T x\ge -b$ oraz $x\ge 0$.
+Ponieważ $(-A^T)^T=-A$, po powtórnej zmianie znaków wracamy
+do \eqref{eq:prymalne}.
+\end{proof}
+
+\section{Słaba dualność i warunki optymalności}
+\label{sec:slaba-dualnosc}
+
+\begin{twierdzenie}[Słaba dualność]
+\label{tw:slaba-dualnosc}
+Jeżeli $x$ jest dopuszczalny w \eqref{eq:prymalne}, a $y$
+w \eqref{eq:dualne}, to
+\[
+  \sum_{j=1}^n c_jx_j\le\sum_{i=1}^m b_iy_i.
+\]
+\end{twierdzenie}
+
+\begin{proof}
+Mnożymy $j$-tą nierówność dualną przez $x_j\ge 0$,
+a $i$-tą prymalną przez $y_i\ge 0$. Po zsumowaniu mamy
+\[
+  \sum_{j=1}^n c_jx_j
+  \le\sum_{j=1}^n\sum_{i=1}^m a_{ij}y_i x_j
+  =\sum_{i=1}^m y_i\sum_{j=1}^n a_{ij}x_j
+  \le\sum_{i=1}^m b_i y_i. \qedhere
+\]
+\end{proof}
+
+\begin{wniosek}
+Jeżeli dla dopuszczalnej pary $x^*,y^*$ zachodzi $cx^*=b^T y^*$,
+to oba punkty są optymalne w swoich zadaniach.
+\end{wniosek}
+
+\begin{proof}
+Dla dowolnych dopuszczalnych $x,y$ ze słabej dualności wynika
+\[
+  cx\le b^T y^*=cx^*\le b^T y. \qedhere
+\]
+\end{proof}
+
+\begin{fakt}[Warunki komplementarności]
+\label{fakt:komplementarnosc}
+Dla pary dopuszczalnej równość wartości obu funkcji celu zachodzi
+dokładnie wtedy, gdy
+\[
+ y_i\left(b_i-\sum_{j=1}^n a_{ij}x_j\right)=0
+     \quad (1\le i\le m),\qquad
+ x_j\left(\sum_{i=1}^m a_{ij}y_i-c_j\right)=0
+     \quad (1\le j\le n).
+\]
+\end{fakt}
+
+\begin{proof}
+Różnica wartości obu funkcji celu, zwana \emph{luką dualności},
+ma postać
+\[
+ b^T y-cx=y^T(b-Ax)+(y^TA-c)x.
+\]
+Po prawej stronie wszystkie składniki obu iloczynów skalarnych
+są nieujemne. Suma znika wtedy i tylko wtedy, gdy każdy z tych
+składników jest równy zeru.
+\end{proof}
+
+\begin{przyklad}[Jak wycenić ograniczenia produkcji]
+W zadaniu odzieżowym z przykładu~\ref{prz:sympleks-odziez}
+zapiszmy zadanie dualne i sprawdźmy rozwiązanie otrzymane
+metodą sympleks.
+\end{przyklad}
+
+\noindent\emph{Rozwiązanie.}
+Ograniczeniom $-x_1\le -20$, $x_2\le 10$ oraz
+$2x_1+\frac32x_2\le 150$ przypisujemy kolejno $y_1,y_2,y_3$.
+Minimalizujemy
+\[
+  -20y_1+10y_2+150y_3
+\]
+przy warunkach
+\[
+  -y_1+2y_3\ge 70,\qquad
+  y_2+\tfrac32 y_3\ge 60,\qquad y_1,y_2,y_3\ge 0.
+\]
+Dla $x^*=(135/2,10)^T$ pierwsze ograniczenie prymalne ma zapas,
+więc aby uzyskać równość wartości, kładziemy $y_1=0$.
+Obie współrzędne $x^*$ są dodatnie, toteż obie nierówności dualne
+muszą być równościami. Stąd $y_3=35$ oraz $y_2=7{,}5$.
+Otrzymaliśmy dopuszczalne mnożniki. Pomnożenie ograniczenia
+liczby spódnic przez $7{,}5$, a ograniczenia tkaniny przez $35$
+i dodanie stronami daje
+\[
+  70x_1+60x_2\le 10\cdot 7{,}5+150\cdot35=5325.
+\]
+Punkt $x^*$ osiąga tę wartość. Zarówno plan produkcji w modelu
+liniowym, jak i mnożniki $y^*=(0,15/2,35)^T$ są optymalne.
+
+\section{Silna dualność}
+\label{sec:silna-dualnosc}
+
+\begin{twierdzenie}[Silna dualność]
+\label{tw:silna-dualnosc}
+Jeżeli jedno z zadań \eqref{eq:prymalne}, \eqref{eq:dualne}
+ma rozwiązanie optymalne, to drugie również je ma. Dla dowolnych
+rozwiązań optymalnych $x^*,y^*$ zachodzi
+\[
+ \max_{\substack{Ax\le b\\x\ge 0}}cx
+ =cx^*=b^T y^*
+ =\min_{\substack{A^Ty\ge c^T\\y\ge 0}} b^T y.
+\]
+\end{twierdzenie}
+
+\begin{proof}
+Załóżmy, że zadanie \eqref{eq:prymalne} ma maksimum.
+Stosujemy algorytm sympleks z regułą Blanda. Na mocy
+twierdzenia~\ref{tw:bland} algorytm się zakończy. Ponieważ
+zadanie jest dopuszczalne i ograniczone z góry, otrzymamy
+tablicę optymalną z wartością $M$.
+
+W wierszu celu oddzielmy zmienne pierwotne $x_j$ od zmiennych
+uzupełniających $u_i$. Dopisując współczynniki zerowe przy
+zmiennych bazowych, otrzymujemy
+\[
+    z=M-\sum_{j=1}^n p_jx_j-\sum_{i=1}^m y_i u_i,
+    \qquad p_j\ge 0,\quad y_i\ge 0.
+\]
+Nieujemność współczynników wynika z warunku zakończenia fazy II.
+Każda piwotyzacja była przekształceniem równań, więc ten zapis
+obowiązuje dla \emph{każdego} $x\in\R^n$, o ile podstawimy
+$u=b-Ax$ oraz $z=cx$. Stąd
+\[
+ cx=M-y^T b+\sum_{j=1}^n
+       \left(\sum_{i=1}^m a_{ij}y_i-p_j\right)x_j.
+\]
+Porównując wyrazy wolne i współczynniki przy $x_j$, dostajemy
+\[
+ b^T y=M,\qquad
+ \sum_{i=1}^m a_{ij}y_i=c_j+p_j\ge c_j.
+\]
+Znaleźliśmy zatem dopuszczalny punkt dualny o wartości $M$.
+Na mocy słabej dualności jest optymalny. Gdy zaczynamy
+od minimum dualnego, stosujemy ten sam argument po zmianie
+znaków i korzystamy z faktu, że podwójna dualizacja przywraca
+zadanie prymalne.
+\end{proof}
+
+\begin{uwaga}
+Dowód podaje sposób odczytania mnożników z ostatniej tablicy.
+Jeśli $u_i$ jest niebazowa, to $y_i$ jest wpisem w wierszu celu
+pod $-u_i$. Jeśli $u_i$ jest bazowa, przyjmujemy $y_i=0$.
+W przykładzie~\ref{prz:sympleks-odziez} wiersz ten ma postać
+$z=5325-35u_3-\frac{15}{2}u_2$, co daje dokładnie mnożniki
+wyznaczone wcześniej.
+\end{uwaga}
+
+\subsection{Sprzeczność i nieograniczoność}
+
+\begin{wniosek}
+\label{wn:dualnosc-przypadki}
+Jeżeli oba zadania są dopuszczalne, oba mają rozwiązania
+optymalne o tej samej wartości. Jeżeli jedno jest nieograniczone
+w kierunku optymalizacji, drugie jest sprzeczne. Jeżeli jedno
+jest sprzeczne, drugie może być nieograniczone albo sprzeczne.
+\end{wniosek}
+
+\begin{proof}
+Każdy dopuszczalny punkt dualny ogranicza z góry prymalny cel,
+a każdy dopuszczalny punkt prymalny ogranicza z dołu dualny cel.
+To wyjaśnia przypadek nieograniczoności. Przy dopuszczalności
+obu zadań istnienie ekstremów wynika z twierdzenia
+\ref{tw:pl-przypadki}, a ich równość z silnej dualności.
+Jeżeli jedno zadanie jest sprzeczne, drugie nie może mieć
+skończonego optimum, bo przeczyłoby to silnej dualności.
+\end{proof}
+
+\begin{przyklad}
+Sprzeczność zadania prymalnego nie wystarcza do stwierdzenia
+nieograniczoności zadania dualnego. Porównajmy dwa zadania
+z jednym ograniczeniem $0\cdot x\le -1$ i $x\ge 0$.
+\begin{enumerate}
+ \item Dla $\max x$ zadanie dualne ma postać
+   $\min(-y)$ przy $0\cdot y\ge 1$, $y\ge 0$.
+   Oba zadania są sprzeczne.
+ \item Dla $\max(-x)$ zadanie dualne ma postać
+   $\min(-y)$ przy $0\cdot y\ge -1$, $y\ge 0$.
+   Teraz dowolne $y\ge 0$ jest dopuszczalne, a $-y\to-\infty$
+   przy $y\to+\infty$.
+\end{enumerate}
+Zatem przy sprzeczności zadania prymalnego wniosek
+o nieograniczoności zadania dualnego wymaga dodatkowego założenia,
+że zadanie dualne jest dopuszczalne.
+\end{przyklad}
+
+Możliwe pary wyników zestawia poniższa tabela. Dla zadania
+prymalnego nieograniczoność oznacza, że funkcja celu może
+przyjmować dowolnie duże wartości, a dla dualnego, że może
+przyjmować dowolnie małe wartości.
+\begin{center}
+\begin{tabular}{@{}ll@{}}
+\toprule
+Zadanie prymalne & Zadanie dualne\\
+\midrule
+Maksimum $M$ & Minimum $M$\\
+Nieograniczone z góry & Sprzeczne\\
+Sprzeczne & Nieograniczone z dołu\\
+Sprzeczne & Sprzeczne\\
+\bottomrule
+\end{tabular}
+\end{center}

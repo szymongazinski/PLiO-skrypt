@@ -1,0 +1,51 @@
+% Wartości po prawej stronie plansz odnoszą się do gracza X.
+\begin{tikzpicture}[x=1cm,y=1cm, every node/.style={inner sep=0pt}]
+  \newcommand{\planszagry}[5]{%
+    \begin{scope}[shift={(#1,#2)}]
+      \foreach \k in {-.21,.21}{
+        \draw (\k,-.63)--(\k,.63) (-.63,\k)--(.63,\k);
+      }
+      \foreach \zn [count=\i from 0] in {X,X,O,O,O,#3,X,#4,#5}{
+        \node[font=\small] at ({.42*(mod(\i,3)-1)},{.42*(1-floor(\i/3))}) {$\zn$};
+      }
+    \end{scope}%
+  }
+  \newcommand{\wynikgry}[3]{\node[right,font=\small] at ({#1+.71},#2) {$#3$};}
+  \newcommand{\ruchgry}[5]{%
+    \draw (#1,{#2-.7})--node[fill=white,inner sep=1pt,font=\small]{$#5$}
+          (#3,{#4+.7});
+  }
+  \planszagry{0}{0}{a}{b}{c}
+  \wynikgry{0}{0}{0}
+  \foreach \x/\ruch in {-4.8/a,0/b,4.8/c}{
+    \ruchgry{0}{0}{\x}{-2.4}{\ruch}
+  }
+  \planszagry{-4.8}{-2.4}{X}{}{}
+  \planszagry{0}{-2.4}{}{X}{}
+  \planszagry{4.8}{-2.4}{}{}{X}
+  \wynikgry{-4.8}{-2.4}{0}
+  \wynikgry{0}{-2.4}{-1}
+  \wynikgry{4.8}{-2.4}{-1}
+  \foreach \x/\y/\ruch in {-4.8/-6/b,-4.8/-3.6/c,0/-1.2/a,0/1.2/c,4.8/3.6/a,4.8/6/b}{
+    \ruchgry{\x}{-2.4}{\y}{-4.8}{\ruch}
+  }
+  \planszagry{-6}{-4.8}{X}{O}{}
+  \planszagry{-3.6}{-4.8}{X}{}{O}
+  \planszagry{-1.2}{-4.8}{O}{X}{}
+  \planszagry{1.2}{-4.8}{}{X}{O}
+  \planszagry{3.6}{-4.8}{O}{}{X}
+  \planszagry{6}{-4.8}{}{O}{X}
+  \foreach \x in {-1.2,3.6}{
+    \draw[line width=.9pt] ({\x-.58},-4.8)--({\x+.58},-4.8);
+    \wynikgry{\x}{-4.8}{-1}
+  }
+  \foreach \x/\ruch in {-6/c,-3.6/b,1.2/a,6/a}{
+    \wynikgry{\x}{-4.8}{0}
+    \ruchgry{\x}{-4.8}{\x}{-7.2}{\ruch}
+    \wynikgry{\x}{-7.2}{0}
+  }
+  \planszagry{-6}{-7.2}{X}{O}{X}
+  \planszagry{-3.6}{-7.2}{X}{X}{O}
+  \planszagry{1.2}{-7.2}{X}{X}{O}
+  \planszagry{6}{-7.2}{X}{O}{X}
+\end{tikzpicture}

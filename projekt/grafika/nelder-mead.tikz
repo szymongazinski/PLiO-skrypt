@@ -1,0 +1,15 @@
+\begin{tikzpicture}[x=1.65cm,y=1cm,font=\small,>=Stealth]
+  \fill[black!8] (0,0)--(2,-.75)--(2,1.15)--cycle;
+  \draw (0,0)--(2,-.75)--(2,1.15)--cycle;
+  \draw[densely dashed] (2,-.75)--(4,.4)--(2,1.15);
+  \draw[->] (-.1,-.01)--(6.42,.642);
+  \foreach \x/\y/\n in {0/0/2,4/.4/r,6/.6/s}
+    \fill (\x,\y) circle(1.6pt) node[below=4pt] {$x_{\n}$};
+  \foreach \x/\y/\n in {1/.1/w,3/.3/z}{
+    \fill (\x,\y) circle(1.6pt);
+    \draw[thin] (\x,\y-.08)--(\x,-.65) node[below] {$x_{\n}$};
+  }
+  \fill (2,.2) circle(1.6pt) node[above left] {$c$};
+  \fill (2,-.75) circle(1.6pt) node[below] {$x_0$};
+  \fill (2,1.15) circle(1.6pt) node[above] {$x_1$};
+\end{tikzpicture}

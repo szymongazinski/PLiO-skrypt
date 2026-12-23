@@ -1,0 +1,202 @@
+% Źródło: wyklad5.pdf.
+\chapter{Programowanie całkowitoliczbowe}
+\label{chap:plc}
+
+\section{Relaksacja liniowa}
+
+\begin{definicja}
+Zadanie programowania liniowego, w którym wszystkie zmienne decyzyjne
+mają przyjmować wartości całkowite, nazywamy \emph{zadaniem programowania
+całkowitoliczbowego} (PLC). Gdy warunek ten nakładamy tylko na część
+zmiennych, mówimy o \emph{programowaniu mieszanym}. Pomijając warunki
+całkowitoliczbowości, otrzymujemy \emph{relaksację liniową} zadania.
+\end{definicja}
+
+\begin{fakt}
+\label{fakt:relaksacja}
+W zadaniu maksymalizacji wartość optymalna relaksacji jest górnym
+ograniczeniem wartości każdej dopuszczalnej decyzji w zadaniu wyjściowym.
+W zadaniu minimalizacji otrzymujemy ograniczenie dolne. Jeżeli rozwiązanie
+optymalne relaksacji spełnia wszystkie wymagane warunki całkowitoliczbowości,
+to jest optymalne także w zadaniu wyjściowym.
+\end{fakt}
+
+\begin{proof}
+Niech $D$ będzie zbiorem dopuszczalnym relaksacji, a $D_I$ zbiorem
+dopuszczalnym zadania wyjściowego. Dla dowolnego $x\in D_I\subseteq D$ mamy
+\[
+  \inf_{y\in D}cy\le cx\le\sup_{y\in D}cy.
+\]
+Jeżeli któryś z kresów osiągamy w punkcie $x\in D_I$, to jest on
+odpowiednim ekstremum również na $D_I$.
+\end{proof}
+
+\begin{uwaga}
+Całkowitość decyzji nie przesądza o całkowitości wartości funkcji celu.
+Przykładowo maksimum $x/2$ przy $x\in\{0,1\}$ wynosi $1/2$.
+Jeżeli jednak wszystkie możliwe wartości celu są całkowite, to każde
+ograniczenie górne $U$ możemy zastąpić przez $\lfloor U\rfloor$.
+\end{uwaga}
+
+\section{Metoda podziału i ograniczeń}
+\label{sec:podzial}
+
+Rozważmy maksymalizację. Każdemu węzłowi drzewa przyporządkujemy
+podproblem. W korzeniu znajduje się pierwotne zadanie. Zapamiętujemy
+najlepszy znaleziony punkt dopuszczalny zadania wyjściowego i jego
+wartość $L$. Dopóki takiego punktu nie znamy, przyjmujemy $L=-\infty$.
+
+Rozwiązujemy relaksację w bieżącym węźle. Zakładamy, że funkcja celu
+jest ograniczona z góry na zbiorze dopuszczalnym relaksacji w korzeniu.
+Każdy podproblem powstaje przez dodanie ograniczeń, zatem w żadnym z nich
+funkcja celu nie będzie nieograniczona z góry.
+
+\begin{enumerate}
+  \item Jeżeli relaksacja jest sprzeczna, zamykamy węzeł.
+  \item Niech $x^*$ będzie rozwiązaniem optymalnym relaksacji, a $U=cx^*$.
+    Gdy $U\le L$, zamykamy węzeł. Szukamy jednego rozwiązania optymalnego,
+    więc wystarcza nam wykluczenie ścisłej poprawy.
+  \item Jeżeli $U>L$ i $x^*$ spełnia wymagania całkowitoliczbowości,
+    zapamiętujemy $x^*$, kładziemy $L=U$ i zamykamy węzeł.
+  \item W przeciwnym razie wybieramy taką współrzędną $x_i^*\notin\Z$,
+    która ma być całkowita. Tworzymy dwa podproblemy. Do ograniczeń
+    bieżącego węzła dokładamy odpowiednio
+    \[
+      x_i\le\lfloor x_i^*\rfloor
+      \qquad\text{lub}\qquad
+      x_i\ge\lceil x_i^*\rceil.
+    \]
+    W każdym z nich powtarzamy procedurę.
+\end{enumerate}
+
+Powstaje drzewo binarne, którego liście mogą leżeć na różnych poziomach.
+Geometrycznie odrzucamy otwarty pas między dwiema sąsiednimi prostymi
+na płaszczyźnie, a w przestrzeni warstwę między dwiema płaszczyznami.
+
+\begin{twierdzenie}
+Jeżeli wszystkie węzły zostały rozpatrzone i drzewo jest skończone,
+to zapamiętany punkt jest optymalny. Jeżeli nie znaleziono żadnego punktu,
+to zadanie wyjściowe jest sprzeczne. Ograniczoność wszystkich zmiennych
+całkowitych w relaksacji gwarantuje skończoność drzewa.
+\end{twierdzenie}
+
+\begin{proof}
+Każda liczba całkowita spełnia dokładnie jedną z dwóch nierówności
+podziału. Każdy punkt dopuszczalny zadania wyjściowego trafia więc
+do dokładnie jednego liścia. W liściu niesprzecznym wartość celu dla
+takiego punktu nie przekracza $L$ z chwili zamknięcia węzła, zgodnie
+z faktem~\ref{fakt:relaksacja}. Wartość $L$ w trakcie obliczeń nie maleje.
+Ostatecznie żaden punkt nie daje wyniku lepszego od zapamiętanego.
+Jeżeli $L$ pozostało równe $-\infty$, wszystkie liście były sprzeczne.
+
+Dla każdej zmiennej całkowitej wybierzmy przedział o całkowitych końcach,
+który zawiera wszystkie jej wartości w relaksacji. Przy podziale
+niecałkowite $x_i^*$ leży ściśle między końcami bieżącego przedziału.
+Każda z dwóch nierówności skraca ten przedział o co najmniej jeden.
+Głębokość drzewa jest więc ograniczona sumą początkowych długości
+przedziałów.
+\end{proof}
+
+\section{Przykłady podziału}
+
+\begin{przyklad}
+\label{prz:plc-krata}
+Wyznaczyć maksimum $z=10x_1+9x_2$ przy ograniczeniach
+\[
+  7x_1+6x_2\le 42,\qquad -5x_1+4x_2\le 0,\qquad
+  x_1,x_2\in\Z,\quad x_1,x_2\ge 0.
+\]
+\end{przyklad}
+
+\noindent\emph{Rozwiązanie.}
+Dla ustalonego $x_2$ wybieramy największe możliwe $x_1$. W relaksacji
+\[
+  \frac45x_2\le x_1\le 6-\frac67x_2,
+  \qquad 0\le x_2\le\frac{105}{29}.
+\]
+Na prawej krawędzi trójkąta mamy $z=60+\frac37x_2$, a więc maksimum
+relaksacji przypada w punkcie
+\[
+  P=\left(\frac{84}{29},\frac{105}{29}\right),
+  \qquad z(P)=\frac{1785}{29}.
+\]
+Zaokrąglenie do najbliższych liczb całkowitych daje $(3,4)$.
+Pierwsze ograniczenie wymagałoby wówczas $45\le 42$.
+
+\begin{figure}[H]
+  \centering
+  \input{../grafika/plc-krata.tikz}
+  \caption{Punkty kratowe w trójkącie dopuszczalnym. Litery $P$, $M$, $C$
+    oznaczają kolejno optima relaksacji, zadania mieszanego
+    i zadania całkowitoliczbowego.}
+  \label{rys:plc-krata}
+\end{figure}
+
+Znamy już punkt dopuszczalny $C=(6,0)$ o wartości $60$.
+Dzielimy zadanie względem $x_2$. Gałąź $x_2\ge4$ jest pusta,
+zaś przy $x_2\le3$ optimum relaksacji wynosi
+\[
+  z(M)=\frac{429}{7},\qquad M=\left(\frac{24}7,3\right).
+\]
+Dzielimy tę drugą gałąź względem $x_1$.
+\begin{enumerate}
+  \item Przy $x_1\le3$ i $x_2\le3$ mamy $z\le57$.
+    Równość zachodzi dla $(3,3)$. Zamykamy węzeł.
+  \item Przy $x_1\ge4$ pierwsza nierówność daje $x_2\le7/3$.
+    Optimum relaksacji wynosi $61$ w punkcie $(4,7/3)$.
+    Ponowny podział względem $x_2$ daje pustą gałąź $x_2\ge3$.
+    Przy $x_2\le2$ optimum relaksacji osiągamy w $(30/7,2)$,
+    a jego wartość to $426/7$. W zadaniu całkowitoliczbowym
+    $z\le\lfloor426/7\rfloor=60$.
+\end{enumerate}
+Wynik $60$ jest zatem optymalny. Jest też tylko jeden punkt, który
+go daje. Z równania $10x_1+9x_2=60$ wynika, że $x_2$ jest wielokrotnością
+$10$, a wiemy już, że $0\le x_2\le3$. Stąd $x_2=0$ i $x_1=6$.
+Żadne zaokrąglenie obu współrzędnych $P$ w górę lub w dół nie da tego
+punktu.
+
+\begin{przyklad}
+\label{prz:plc-podzial}
+Wyznaczyć maksimum $z=3x_1+x_2$ przy ograniczeniach
+\[
+  x_1+2x_2\le8,\qquad 3x_1-4x_2\le12,\qquad
+  x_1,x_2\in\Z,\quad x_1,x_2\ge0.
+\]
+\end{przyklad}
+
+\noindent\emph{Rozwiązanie.}
+Podwajamy pierwszą nierówność i dodajemy drugą. Dostajemy
+\[
+  5x_1\le28,\qquad
+  z\le3x_1+\frac{8-x_1}{2}=\frac52x_1+4\le18.
+\]
+Obie nierówności stają się równościami w punkcie $(28/5,6/5)$.
+Gałąź $x_1\ge6$ jest pusta. Przy $x_1\le5$ analogiczny rachunek
+daje $z\le33/2$, z równością w $(5,3/2)$.
+
+\begin{figure}[H]
+  \centering
+  \input{../grafika/plc-podzial.tikz}
+  \caption{Drzewo podziału z przykładu~\ref{prz:plc-podzial}.
+    W każdym niesprzecznym węźle podano rozwiązanie jego relaksacji.}
+  \label{rys:plc-podzial}
+\end{figure}
+
+Przy $x_1\le5$ i $x_2\le1$ mamy $z\le16$, a punkt $(5,1)$ jest dopuszczalny.
+Przy $x_2\ge2$ korzystamy z pierwszej nierówności i otrzymujemy
+$z\le3(8-2x_2)+x_2=24-5x_2\le14$, z równością w $(4,2)$.
+Optimum wynosi więc $16$ i osiągamy je w $(5,1)$.
+
+\begin{przyklad}[Zadanie mieszane]
+\label{prz:plc-mieszane}
+W przykładzie~\ref{prz:plc-krata} pozostawiamy warunek $x_2\in\Z$,
+ale pozwalamy, aby $x_1$ było dowolną nieujemną liczbą rzeczywistą.
+\end{przyklad}
+
+\noindent\emph{Rozwiązanie.}
+Pierwszy podział względem $x_2$ kończy obliczenia.
+Gałąź $x_2\ge4$ jest pusta, a w drugiej gałęzi punkt $M=(24/7,3)$
+spełnia jedyny warunek całkowitoliczbowości. Wobec tego maksimum
+wynosi $429/7$. Na rysunku~\ref{rys:plc-krata} zbiór dopuszczalny tego
+zadania tworzą cztery poziome odcinki trójkąta na wysokościach
+$0,1,2,3$.

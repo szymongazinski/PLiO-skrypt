@@ -1,0 +1,285 @@
+% Wykład 10 w pliku wyklad9.pdf.
+\chapter{Optymalizacja bez ograniczeń}
+\label{chap:optymalizacja}
+
+\section{Ekstrema lokalne}
+
+\begin{definicja}
+W zadaniu \emph{optymalizacji bez ograniczeń} szukamy ekstremum funkcji
+$f$ w całej jej dziedzinie. Przyjmujemy, że $f\colon\R^n\to\R$ i szukamy
+minimum. Dla $r>0$ \emph{otoczeniem} i \emph{sąsiedztwem} punktu $x_0$
+nazywamy odpowiednio zbiory
+\[
+ O(x_0,r)=\{x\in\R^n:\|x-x_0\|<r\},\qquad
+ S(x_0,r)=O(x_0,r)\setminus\{x_0\}.
+\]
+Stosujemy normę euklidesową. W punkcie $x_0$ funkcja $f$ ma
+\emph{minimum lokalne}, jeżeli dla pewnego $r>0$ zachodzi
+$f(x_0)\le f(x)$ dla wszystkich $x\in S(x_0,r)$. Nierówność ostra
+daje minimum ścisłe. Jeżeli $f(x_0)\le f(x)$ dla każdego $x\in\R^n$,
+minimum jest \emph{globalne}. Odwracając nierówności, definiujemy maksima.
+\end{definicja}
+
+\begin{uwaga}
+Dla funkcji liniowej $f(x)=a^Tx$ z $a\ne0$ mamy
+$f(x-ta)=f(x)-t\|a\|^2$. Dla każdego $t>0$ uzyskujemy poprawę,
+a dla $t\to\infty$ wartości dążą do $-\infty$. Gdy $a=0$, każdy
+punkt jest rozwiązaniem. To wyjaśnia rolę ograniczeń w zadaniach PL.
+\end{uwaga}
+
+\begin{twierdzenie}[Warunek konieczny]
+Jeżeli w punkcie $x_0$ funkcja $f$ ma ekstremum lokalne i istnieją w nim
+wszystkie jej pochodne cząstkowe pierwszego rzędu, to
+\[
+ \nabla f(x_0)=
+ \big(\partial_1 f(x_0),\ldots,\partial_n f(x_0)\big)^T=0.
+\]
+\end{twierdzenie}
+\begin{proof}
+Dla każdego wektora bazy standardowej $e_i$ funkcja
+$h_i(t)=f(x_0+te_i)$ ma ekstremum w zerze. Przy minimum iloraz
+$(h_i(t)-h_i(0))/t$ dla małych $t>0$ jest nieujemny, a dla $t<0$
+niedodatni. Obie granice jednostronne są równe, więc
+$\partial_i f(x_0)=h_i'(0)=0$. Dla maksimum stosujemy argument do $-f$.
+\end{proof}
+
+Punkt o zerowym gradiencie nazywamy \emph{stacjonarnym}. Sprawdzamy
+również punkty, w których gradient nie istnieje, jak zero dla $|x|$.
+Z drugiej strony $f(x,y)=x^2-y^2$ ma w zerze gradient zerowy,
+ale na jednej osi wartości rosną przy oddalaniu się od zera, a na drugiej
+maleją. Jest to \emph{punkt siodłowy}.
+
+\section{Hesjan i dodatnia określoność}
+
+\begin{definicja}
+\emph{Hesjanem} funkcji $f$ jest macierz
+$Hf(x)=(\partial_i\partial_j f(x))_{i,j=1}^n$.
+Dla $f$ klasy $C^2$ jest to macierz symetryczna. Rzeczywistą
+macierz symetryczną $A$ nazywamy \emph{dodatnio określoną},
+gdy $u^TAu>0$ dla każdego $u\ne0$. Piszemy wtedy $A\succ0$.
+\end{definicja}
+
+\begin{twierdzenie}[Warunek wystarczający]
+Jeżeli $f$ jest klasy $C^2$ w otoczeniu $x_0$, $\nabla f(x_0)=0$
+oraz $Hf(x_0)\succ0$, to $x_0$ jest punktem ścisłego minimum lokalnego.
+\end{twierdzenie}
+\begin{proof}
+Funkcja $u\mapsto u^THf(x_0)u$ jest ciągła i dodatnia na zwartej sferze
+jednostkowej, więc ma na niej minimum $m>0$. Po podstawieniu
+$u=h/\|h\|$ dostajemy $h^THf(x_0)h\ge m\|h\|^2$. Ze wzoru Taylora
+i znikania składnika liniowego wynika
+\[
+ f(x_0+h)-f(x_0)=\tfrac12 h^THf(x_0)h+o(\|h\|^2).
+\]
+Dla dostatecznie małych $h\ne0$ moduł reszty jest mniejszy od
+$m\|h\|^2/4$, więc różnica jest dodatnia.
+\end{proof}
+
+\begin{twierdzenie}[Kryteria dodatniej określoności]
+\label{tw:sylvester}
+Dla rzeczywistej macierzy symetrycznej $A$ równoważne są warunki
+\begin{enumerate}
+ \item $A\succ0$,
+ \item wszystkie wartości własne $A$ są dodatnie,
+ \item wszystkie minory główne $A$ są dodatnie,
+ \item wszystkie wiodące minory główne $A$ są dodatnie,
+ \item istnieje rozkład Cholesky'ego $A=LL^T$, gdzie $L$ jest
+ dolnotrójkątna z dodatnimi wyrazami na przekątnej.
+\end{enumerate}
+Minor główny uzyskujemy, wybierając te same indeksy wierszy i kolumn
+i licząc wyznacznik. Dla minora wiodącego wybieramy indeksy $1,\ldots,k$.
+\end{twierdzenie}
+\begin{proof}
+W ortonormalnej bazie wektorów własnych forma kwadratowa ma postać
+$\sum_i\lambda_i v_i^2$. To daje równoważność dwóch pierwszych
+warunków. Każda podmacierz główna macierzy dodatnio określonej jest
+dodatnio określona, bo pominięte współrzędne możemy uzupełnić zerami.
+Jej wyznacznik jest iloczynem dodatnich wartości własnych. Otrzymaliśmy
+$1)\Rightarrow3)\Rightarrow4)$.
+
+Implikację $4)\Rightarrow5)$ wykażemy indukcyjnie. Dla jednego wymiaru
+bierzemy $L=(\sqrt{a_{11}})$. Dla większego wymiaru piszemy
+\[
+ A=\begin{pmatrix}a&b^T\\ b&C\end{pmatrix},\qquad
+ S=C-\frac{bb^T}{a},\qquad a>0.
+\]
+Od każdego wiersza pod pierwszym odejmujemy pierwszy wiersz pomnożony
+przez odpowiednie $b_i/a$. W każdym wiodącym bloku rzędu $k+1$
+pierwsza kolumna ma teraz tylko jeden niezerowy wyraz $a$.
+Wiodący minor $S$ rzędu $k$ jest zatem wiodącym minorem $A$ rzędu
+$k+1$ podzielonym przez $a$. Jest dodatni. Z założenia indukcyjnego
+$S=MM^T$. Mnożenie blokowe daje $A=LL^T$ dla
+\[
+ L=\begin{pmatrix}\sqrt a&0\\ b/\sqrt a&M\end{pmatrix}.
+\]
+Wreszcie $5)\Rightarrow1)$, gdyż $L$ jest odwracalna i dla $u\ne0$
+mamy $u^TAu=\|L^Tu\|^2>0$.
+\end{proof}
+
+\section{Kroki próbne Hooke'a--Jeevesa}
+\label{sec:proby}
+
+Gdy potrafimy obliczać wartości $f$, możemy porównywać sąsiednie
+punkty bez liczenia pochodnych. Wykład wykorzystuje część próbną
+metody Hooke'a--Jeevesa. Pełna metoda zawiera też krok roboczy
+w kierunku wyznaczonym przez kolejne udane poszukiwania.
+
+\begin{enumerate}
+ \item Wybieramy $x$, krok $\delta>0$, tolerancję $\varepsilon>0$
+ i bazę $b_1,\ldots,b_n$, najlepiej ortonormalną.
+ \item Próbujemy kolejno kierunków $d\in\{\pm b_1,\ldots,\pm b_n\}$.
+ Jeżeli $f(x+\delta d)<f(x)$, zastępujemy $x$ przez $x+\delta d$.
+ Każdą następną próbę wykonujemy z aktualnego punktu.
+ \item Po udanej zmianie powtarzamy przegląd z tym samym krokiem.
+ Jeśli cały przegląd nie dał poprawy, zmniejszamy $\delta$ o połowę.
+ Kończymy, gdy $\delta<\varepsilon$.
+\end{enumerate}
+
+\begin{przyklad}[Jedna zmienna]
+Dla $f(x)=(x-1)^2$ zaczynamy w $x=0$ z krokiem $2$.
+Wartości w punktach $-2,0,2$ to $9,1,1$. Przesunięcie do $2$
+nie jest ścisłą poprawą. Po zmniejszeniu kroku do $1$ trafiamy
+w $x=1$ i odtąd każda próba pogarsza wynik.
+\end{przyklad}
+
+\begin{przyklad}[Dwie zmienne]
+Dla $f(x,y)=(x-1)^2+(y+2)^2$ startujemy w $(0,0)$ z krokiem $1$.
+Przy kolejności $e_1,-e_1,e_2,-e_2$ zaakceptowane punkty i wartości to
+\[
+ (0,0)\ \xrightarrow{5\,\to\,4}\ (1,0)\
+ \xrightarrow{4\,\to\,1}\ (1,-1)\
+ \xrightarrow{1\,\to\,0}\ (1,-2).
+\]
+W pierwszym przeglądzie przyjęliśmy dwa przesunięcia, w drugim jedno.
+\end{przyklad}
+
+\begin{uwaga}
+Mały krok oznacza małą skalę poszukiwań. Nie daje sam w sobie
+oszacowania odległości od minimum. Dla $f(x)=-x$ metoda może iść
+w prawo bez końca. Tak samo zachowa się dla $f(x)=-\arctan x$,
+choć funkcja ta jest ograniczona z obu stron. Maleje ściśle, więc
+nie ma nawet minimum lokalnego, a jej kres dolny wynosi $-\pi/2$. Przy wielu
+minimach lokalnych wynik zależy od startu i kroku. Na przykład
+dla $(x^2-1)^2$ start w $0$ z krokiem $1$ prowadzi do $1$ lub $-1$
+zależnie od kolejności prób.
+\end{uwaga}
+
+
+\section{Kierunek spadku i długość kroku}
+
+\begin{twierdzenie}
+Niech $f$ będzie różniczkowalna w $x$ i $g=\nabla f(x)\ne0$.
+Wśród wektorów jednostkowych najszybszy wzrost w punkcie $x$ daje
+$g/\|g\|$, a najszybszy spadek $-g/\|g\|$.
+\end{twierdzenie}
+\begin{proof}
+Dla ustalonego $d$ z definicji różniczkowalności dostajemy
+\[
+  f(x+td)=f(x)+t g^Td+o(t) \qquad (t\to0).
+\]
+Pochodną kierunkową jest $g^Td$. Dla $\|d\|=1$ nierówność
+Cauchy'ego--Schwarza daje $-\|g\|\le g^Td\le\|g\|$. Obie równości
+zachodzą dla wskazanych wektorów, odpowiednio przeciwnego i zgodnego
+z gradientem. Gdy $g=0$, wszystkie pochodne kierunkowe są zerowe.
+\end{proof}
+
+Jeżeli $g^Td<0$, to dla małych $t>0$ mamy $f(x+td)<f(x)$.
+Taki $d$ nazywamy \emph{kierunkiem spadku}. Pozostaje dobrać
+długość kroku, czyli zminimalizować funkcję jednej zmiennej
+$\varphi(t)=f(x+td)$ dla $t>0$. Kierunek o najszybszym spadku
+w punkcie nie musi prowadzić do najszybszego rozwiązania zadania.
+Liczy się też koszt obliczania pochodnych i zachowanie $f$ dalej od $x$.
+
+\begin{definicja}
+Funkcja $\varphi$ jest \emph{unimodalna} na $[a,b]$ w rozumieniu
+stosowanym poniżej, jeżeli dla pewnego $\alpha\in[a,b]$ jest ściśle
+malejąca na $[a,\alpha]$ i ściśle rosnąca na $[\alpha,b]$.
+Wówczas $\alpha$ jest jej jedynym punktem minimum.
+\end{definicja}
+
+\begin{lemat}[Skracanie przedziału]
+Dla takiej funkcji i $a<t_1<t_2<b$ zachodzą implikacje
+\begin{align*}
+ \varphi(t_1)\le\varphi(t_2)&\ \Longrightarrow\ \alpha\in[a,t_2],\\
+ \varphi(t_1)\ge\varphi(t_2)&\ \Longrightarrow\ \alpha\in[t_1,b].
+\end{align*}
+\end{lemat}
+\begin{proof}
+Gdyby $\alpha>t_2$, na odcinku $[t_1,t_2]$ funkcja ściśle by malała,
+wbrew pierwszej przesłance. Podobnie $\alpha<t_1$ wymusza ścisły
+wzrost i przeczy drugiej przesłance. Przy równości można więc zachować
+tylko $[t_1,t_2]$.
+\end{proof}
+
+Wybierając punkty w jednej i dwóch trzecich długości przedziału,
+po $k$ porównaniach otrzymujemy długość co najwyżej $(2/3)^k(b-a)$.
+Powtarzamy porównania, aż przedział będzie dostatecznie krótki.
+
+Jak wybrać $b$, skoro lewy koniec $a=0$ jest znany? Dla kierunku spadku
+możemy przez połowienie znaleźć $h>0$ takie, że
+$\varphi(h)<\varphi(0)$. Potem badamy $2h,4h,8h,\ldots$ aż do
+pierwszego $\varphi(2h)\ge\varphi(h)$, za każdym razem podwajając $h$.
+Przy unimodalności na półprostej i istnieniu minimum wystarczy wtedy
+$b=2h$. Jeżeli funkcja ściśle maleje na całej półprostej, taki koniec
+się nie pojawi. W obliczeniach ograniczamy liczbę prób.
+
+\begin{przyklad}[Dokładna minimalizacja wzdłuż prostej]
+Dla $f(x,y)=(x-1)^2+(y+2)^2$ połóżmy $p=(1,-2)^T$.
+W punkcie $q\ne p$ mamy $d=-\nabla f(q)=-2(q-p)$, więc
+\[
+ \varphi(t)=\|q+td-p\|^2=(1-2t)^2\|q-p\|^2.
+\]
+Dla $t=1/2$ trafiamy w $p$ niezależnie od punktu startowego.
+\end{przyklad}
+
+\begin{przyklad}[Funkcja okresowa]
+Rozważmy funkcję $f(x,y)=\sin x+\cos y$.
+Jej gradient jest równy $(\cos x,-\sin y)^T$.
+Z punktu $(0,\pi/2)$ w kierunku $(-1,1)$ dostajemy
+$\varphi(t)=-2\sin t$. Pierwsze minimum jest przy $t=\pi/2$.
+Punkt $(-\pi/2,\pi)$ daje wartość $-2$, najmniejszą możliwą,
+bo każdy składnik jest co najmniej równy $-1$.
+
+Gdybyśmy zaczęli w $(0,0)$, pierwszy kierunek $(-1,0)$
+doprowadziłby nas przy $t=\pi/2$ do $(-\pi/2,0)$. Tu gradient znika,
+ale hesjan ma na przekątnej $1,-1$ i zera poza nią. Zmiana samego $y$
+obniża wartość, a samego $x$ podnosi ją dla małych niezerowych
+przesunięć. Trafiliśmy w siodło.
+\end{przyklad}
+
+\section{Metoda Newtona}
+
+W \emph{metodzie najszybszego spadku} przyjmujemy $d=-\nabla f(x)$.
+W \emph{metodzie Newtona} uwzględniamy też krzywiznę. Oznaczmy
+$H=Hf(x)$, $g=\nabla f(x)$. Kwadratowe przybliżenie funkcji w $x$ ma postać
+\[
+ m(d)=f(x)+g^Td+\tfrac12 d^THd.
+\]
+Warunek stacjonarności tego modelu to $Hd=-g$. Dla odwracalnego $H$
+daje to kierunek $d=-H^{-1}g$. W praktyce rozwiązujemy układ równań.
+
+\begin{fakt}
+Jeśli $H\succ0$ i $g\ne0$, krok Newtona minimalizuje $m$ i jest
+kierunkiem spadku $f$ w punkcie $x$.
+\end{fakt}
+\begin{proof}
+Dla $Hd=-g$ i dowolnego $u$ otrzymujemy po rozwinięciu
+$m(d+u)-m(d)=u^THu/2$. Wyrażenie to jest dodatnie dla $u\ne0$.
+Ponadto $g^Td=-d^THd<0$.
+\end{proof}
+
+Klasyczny krok Newtona ma $t=1$. Dla ogólnej funkcji może on być
+zbyt długi. Gdy dobieramy $t$ wzdłuż kierunku Newtona, mówimy o metodzie
+Newtona z doborem kroku. W materiałach występuje tu nazwa
+Newtona--Raphsona, używana również dla samej metody rozwiązywania
+równania $\nabla f=0$. Kosztowne obliczenia hesjanu można zastąpić
+aktualizacją jego przybliżonej odwrotności, jak w metodach
+Davidona--Fletchera--Powella (DFP) i BFGS.
+
+\begin{uwaga}[Kiedy zakończyć iterację?]
+Często kończymy, gdy $\|\nabla f(x)\|<\varepsilon$.
+Trzeba jeszcze zbadać charakter punktu. Nawet przy braku siodeł mała
+norma gradientu może oznaczać bliskość maksimum albo wypłaszczenie
+funkcji daleko od rozwiązania. Dla $e^{-x}$ pochodna dąży do zera
+przy $x\to+\infty$, mimo że funkcja nie ma minimum.
+\end{uwaga}
