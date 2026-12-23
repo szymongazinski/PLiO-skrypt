@@ -2,29 +2,137 @@
 \chapter{Algorytm sympleks}
 \label{chap:sympleks}
 
+\section{Baza i rozwiązania bazowe}
+\label{sec:baza}
+
+\begin{przyklad}\label{prz:wybor-bazy}
+Jak znaleźć wierzchołki zbioru dopuszczalnego bez rysowania go?
+Rozważmy zadanie
+\[
+ \max(3x_1+2x_2),\qquad
+ x_1+x_2\le6,\quad 2x_1+x_2\le10,\quad x_1\le4,\quad x_1,x_2\ge0.
+\]
+Mamy dwie zmienne ($n=2$) i trzy ograniczenia ($m=3$) poza warunkami
+nieujemności. Do każdej nierówności dodajemy po lewej stronie zmienną
+uzupełniającą $u_i\ge0$. Otrzymujemy trzy równania z pięcioma niewiadomymi.
+\[
+ \begin{aligned}
+ x_1+x_2+u_1&=6,\\
+ 2x_1+x_2+u_2&=10,\\
+ x_1+u_3&=4
+ \end{aligned}
+ \quad\Longleftrightarrow\quad
+ \underbrace{\left(\begin{array}{cc|ccc}
+ 1&1&1&0&0\\
+ 2&1&0&1&0\\
+ 1&0&0&0&1
+ \end{array}\right)}_{[A\ I_3]\; (3\times5)}
+ \underbrace{\left(\begin{array}{c}
+ x_1\\x_2\\\hline u_1\\u_2\\u_3
+ \end{array}\right)}_{5\times1}
+ =
+ \underbrace{\begin{pmatrix}6\\10\\4\end{pmatrix}}_{3\times1}.
+\]
+Kreski oddzielają bloki. Mnożąc pierwszy wiersz przez wektor zmiennych,
+dostajemy $(x_1+x_2)+u_1$. W całym układzie pierwszy blok daje $Ax$,
+a drugi $I_3u=u$. Dodajemy więc dwa wektory o trzech współrzędnych.
+
+\emph{Które trzy zmienne wyznaczyć?} Gdy ustalimy dwie zmienne,
+zostaną trzy równania z trzema niewiadomymi. Nie każdy wybór się uda.
+Na przykład kolumna $x_2$ jest sumą kolumn $u_1$ i $u_2$. Tych trzech
+zmiennych nie wyznaczymy jednoznacznie, bo w trzecim równaniu żadna
+z nich nie występuje.
+
+Kolumny $u_1,u_2,u_3$ tworzą macierz jednostkową, więc są liniowo
+niezależne. Wybierzmy je jako \emph{bazę}. Zmienne $u_1,u_2,u_3$
+są teraz \emph{bazowe}, a $x_1,x_2$ są \emph{niebazowe}.
+Zerując zmienne niebazowe i obliczając bazowe, dostajemy
+\emph{rozwiązanie bazowe}
+\[
+ (x_1,x_2,u_1,u_2,u_3)=(0,0,6,10,4).
+\]
+Jest ono \emph{dopuszczalne}, bo wszystkie zmienne są nieujemne,
+i \emph{niezdegenerowane}, bo wszystkie trzy zmienne bazowe są dodatnie.
+
+\emph{Czy każda baza daje punkt dopuszczalny?} Kolumny $x_1,u_1,u_3$
+tworzą bazę, bo ich wyznacznik wynosi $-2$. Dla $x_2=u_2=0$ mamy
+$2x_1=10$, więc $x_1=5$, $u_1=1$ i $u_3=-1$. Rozwiązanie jest
+\emph{niedopuszczalne}, bo punkt $(5,0)$ narusza warunek $x_1\le4$.
+
+\emph{Czy zmienna bazowa może być zerem?} Wybierzmy kolumny
+$x_1,x_2,u_3$ i ustawmy je na początku. Przestawiamy w tej samej
+kolejności współrzędne wektora zmiennych. Po rozdzieleniu iloczynu
+na dwa bloki otrzymujemy
+\[
+ \underbrace{\begin{pmatrix}1&1&0\\2&1&0\\1&0&1\end{pmatrix}}_{B\ (3\times3)}
+ \underbrace{\begin{pmatrix}x_1\\x_2\\u_3\end{pmatrix}}_{w\ (3\times1)}
+ +
+ \underbrace{\begin{pmatrix}1&0\\0&1\\0&0\end{pmatrix}}_{N\ (3\times2)}
+ \underbrace{\begin{pmatrix}u_1\\u_2\end{pmatrix}}_{v\ (2\times1)}
+ =
+ \underbrace{\begin{pmatrix}6\\10\\4\end{pmatrix}}_{b\ (3\times1)}.
+\]
+Oba iloczyny $Bw$ i $Nv$ mają wymiar $3\times1$. Ponieważ
+$\det B=-1$, wybrane kolumny tworzą bazę. Dla $u_1=u_2=0$ odejmujemy
+pierwsze równanie od drugiego i dostajemy $x_1=4$. Stąd $x_2=2$
+oraz $u_3=4-x_1=0$. Rozwiązanie jest dopuszczalne i \emph{zdegenerowane},
+bo zmienna bazowa $u_3$ jest równa zeru. Zmienne $u_1$ i $u_2$
+wyzerowaliśmy przy wyborze rozwiązania bazowego, a wartość $u_3=0$ wynika
+z trzeciego równania.
+\end{przyklad}
+
+\noindent\textbf{Przypadek ogólny.}
+W zadaniu $\max cx$ przy $Ax\le b$, $x\ge0$ liczba $n$ oznacza liczbę
+zmiennych decyzyjnych, a $m$ liczbę ograniczeń w $Ax\le b$.
+Macierz $A$ ma więc wymiar $m\times n$. Po dodaniu $m$ zmiennych uzupełniających
+$u\ge0$ zapisujemy macierze obok siebie, a wektory jeden pod drugim.
+\[
+ \underbrace{[A\ I_m]}_{m\times(n+m)}
+ \underbrace{\begin{pmatrix}x\\u\end{pmatrix}}_{(n+m)\times1}
+ =Ax+I_mu=Ax+u=b.
+\]
+
+\begin{definicja}[Baza]
+Wybieramy $m$ liniowo niezależnych kolumn macierzy $[A\ I_m]$.
+Tworzą one \emph{bazę}. Z wybranych kolumn budujemy macierz $B$,
+a odpowiadające im \emph{zmienne bazowe} zapisujemy w wektorze
+$w=(w_1,\ldots,w_m)^T$. Pozostałe $n$ kolumn tworzy macierz $N$,
+a \emph{zmienne niebazowe} tworzą wektor $v=(v_1,\ldots,v_n)^T$.
+\end{definicja}
+
+Taki wybór jest zawsze możliwy, bo kolumny $I_m$ są liniowo niezależne.
+Dzieląc macierz na dwie grupy kolumn, zachowujemy wszystkie $m$ wierszy.
+\[
+ [B\ N]\begin{pmatrix}w\\v\end{pmatrix}
+ =\underbrace{B}_{m\times m}\,\underbrace{w}_{m\times1}
+ +\underbrace{N}_{m\times n}\,\underbrace{v}_{n\times1}
+ =\underbrace{b}_{m\times1}.
+\]
+Wybieramy $m$ kolumn, aby przy ustalonym $v$ mieć $m$ równań z $m$
+niewiadomymi. Liniowa niezależność gwarantuje odwracalność $B$, więc
+z równania $Bw=b-Nv$ jednoznacznie wyznaczamy $w=B^{-1}(b-Nv)$.
+
+\begin{definicja}[Rozwiązanie bazowe]
+Zerując zmienne niebazowe ($v=0$) i obliczając $w=B^{-1}b$, otrzymujemy
+\emph{rozwiązanie bazowe}. Jest ono \emph{dopuszczalne}, gdy wszystkie
+zmienne bazowe są nieujemne ($w\ge0$).
+
+Dopuszczalne rozwiązanie bazowe nazywamy
+\begin{itemize}[nosep]
+ \item \emph{zdegenerowanym}, gdy choć jedna zmienna bazowa jest równa zeru,
+ \item \emph{niezdegenerowanym}, gdy wszystkie zmienne bazowe są dodatnie.
+\end{itemize}
+\end{definicja}
+
 \section{Tablica sympleksowa}
 \label{sec:tablica-sympleksowa}
 
-W zadaniu $\max cx$ przy $Ax\le b$, $x\ge 0$ wprowadzamy
-zmienne uzupełniające $u=b-Ax$. Znamy wówczas wartość funkcji
-celu $z$ i wszystkie $u_i$, gdy tylko ustalimy $x_1,\ldots,x_n$.
-Na przykład dla $x=0$ otrzymujemy $z=0$ oraz $u=b$. Taki punkt
-jest dopuszczalny dokładnie wtedy, gdy $b\ge 0$.
+Dla początkowej bazy $B=I_m$ mamy $w=u=b-Ax$ i $v=x$.
+Dla $x=0$ otrzymujemy $z=0$ oraz $u=b$, więc to rozwiązanie bazowe
+jest dopuszczalne dokładnie wtedy, gdy $b\ge0$.
 
-\begin{definicja}
-Spośród $n+m$ zmiennych układu $Ax+u=b$ wybieramy $m$ zmiennych,
-których kolumny w macierzy $[A\ I_m]$ są liniowo niezależne.
-Tworzą one \emph{bazę}. Oznaczamy je przez $w_1,\ldots,w_m$,
-a pozostałe, zwane \emph{niebazowymi}, przez $v_1,\ldots,v_n$.
-Rozwiązanie otrzymane po przyjęciu $v=0$ nazywamy
-\emph{rozwiązaniem bazowym}. Jest ono \emph{dopuszczalne},
-jeśli $w\ge 0$, a wówczas nazywamy je \emph{zdegenerowanym},
-gdy pewna zmienna bazowa jest równa zeru.
-\end{definicja}
-
-Macierz kolumn bazowych jest odwracalna, więc układ jednoznacznie
-wyznacza $w$ w zależności od $v$. Po podstawieniu do funkcji celu
-otrzymujemy
+Dla dowolnej bazy rozwijamy $w=B^{-1}b-B^{-1}Nv$ i podstawiamy
+wyrażenia na zmienne bazowe do funkcji celu. Otrzymujemy
 \begin{equation}
   \label{eq:slownik-sympleks}
   z=\alpha_{00}-\sum_{j=1}^n\alpha_{0j}v_j,\qquad
