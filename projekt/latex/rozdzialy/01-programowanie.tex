@@ -217,19 +217,45 @@ Ponieważ nierówności dopuszczają równość, wartość ta jest osiągalna
 i stanowi maksimum.
 \end{proof}
 
-\begin{przyklad}\label{przyklad:sprzeczny}
-Chcemy maksymalizować $x_1-x_2$ dla $x_1,x_2\ge0$ przy warunkach
-$2x_1+x_2\le2$ oraz $2x_1+x_2\ge3$. Ten sam wyraz musiałby być
-jednocześnie nie większy od 2 i nie mniejszy od 3. Zbiór dopuszczalny
-jest pusty.
+\begin{przyklad}[Skończone maksimum]\label{przyklad:maksimum}
+Maksymalizujemy $z=3x_1-2x_2$ na zbiorze
+\[
+ D=\{x\ge0:\ x_1-2x_2\le0,\quad 2x_1-x_2\le6\}.
+\]
+Jak w dowodzie twierdzenia~\ref{tw:pl-przypadki}, ustalmy $z$.
+Po podstawieniu $x_2=(3x_1-z)/2$ obie nierówności dają
+\[
+ z-2x_1\le0,\qquad \frac{x_1+z}{2}\le6,
+ \qquad\text{czyli}\qquad \frac z2\le x_1\le12-z.
+\]
+Stąd $z/2\le12-z$, więc $z\le8$. Dla $z=8$ oba końce przedziału
+są równe $4$, skąd $x_1=4$ i $x_2=2$. Punkt $(4,2)$ spełnia oba
+ograniczenia z równością, więc jako jedyny daje maksimum równe $8$.
 \end{przyklad}
 
-\begin{przyklad}\label{przyklad:nieograniczony}
-Maksymalizujemy $x_1+x_2$ przy $x_1-x_2\le0$ i $x_1,x_2\ge0$.
-Dla każdego $t\ge0$ punkt $(t,t)$ jest dopuszczalny, a wartość celu
-$2t$ rośnie do nieskończoności. Sam fakt, że zbiór dopuszczalny jest
-nieograniczony, by tu nie wystarczył. Na tym samym zbiorze funkcja
-$x_1-x_2$ osiąga maksimum równe zeru.
+\begin{przyklad}[Pusty zbiór dopuszczalny]\label{przyklad:sprzeczny}
+Do zadania z przykładu~\ref{przyklad:maksimum} dodajmy warunek
+$x_1-x_2\ge3$. Wówczas $x_1\ge x_2+3$, a z obu dotychczasowych
+ograniczeń mamy $x_1\le2x_2$ oraz $x_1\le3+x_2/2$. Aby można było
+dobrać $x_1$, muszą zatem zachodzić obie nierówności
+\[
+ x_2+3\le2x_2 \quad\text{oraz}\quad x_2+3\le3+\frac{x_2}{2}.
+\]
+Pierwsza wymaga $x_2\ge3$, a druga $x_2\le0$. Nie istnieje więc
+żaden punkt dopuszczalny.
+\end{przyklad}
+
+\begin{przyklad}[Funkcja celu nieograniczona z góry]\label{przyklad:nieograniczony}
+Wróćmy do zbioru $D$ z przykładu~\ref{przyklad:maksimum} i zmieńmy
+funkcję celu na $z=3x_1-x_2$. Wzdłuż prostej $2x_1-x_2=6$ mamy
+$x_2=2x_1-6$. Pierwsze ograniczenie przyjmuje więc postać
+\[
+ x_1-2(2x_1-6)\le0 \quad\Longleftrightarrow\quad x_1\ge4.
+\]
+Dla każdego $t\ge0$ możemy zatem wziąć $x_1=4+t$ i $x_2=2+2t$.
+Wtedy $z=3(4+t)-(2+2t)=10+t$, więc wartość celu rośnie bez
+ograniczeń. Na tej samej półprostej poprzednia funkcja celu
+$3x_1-2x_2=8-t$ maleje.
 \end{przyklad}
 
 \section{Metoda graficzna}

@@ -379,53 +379,77 @@ Zmienna $x_1$ jest ułamkowa, więc w zadaniu wymagającym całych
 sztuk zysk $5325$ zł jest jedynie ograniczeniem górnym.
 
 \begin{przyklad}[Sprzeczność w fazie I]
-W przykładzie~\ref{przyklad:sprzeczny} maksymalizujemy $x_1-x_2$ przy $2x_1+x_2\le 2$,
-$2x_1+x_2\ge 3$ i $x_1,x_2\ge 0$.
+W przykładzie~\ref{przyklad:sprzeczny} maksymalizujemy $3x_1-2x_2$
+przy $x_1-2x_2\le0$, $2x_1-x_2\le6$, $x_1-x_2\ge3$ i $x_1,x_2\ge0$.
 \end{przyklad}
 
 \noindent\emph{Rozwiązanie.}
-Wybieramy drugi wiersz i pierwszą kolumnę.
+Zapisujemy trzeci warunek jako $-x_1+x_2\le-3$.
+Wprowadzamy $x_1$ do bazy w miejsce $u_3$ z krokiem $3$.
 \[
+ \setlength{\arraycolsep}{3.2pt}
  \begin{array}{r|rr||l}
   1&-x_1&-x_2&\\ \hline\hline
-  0&-1&1&=z\\ \hline
-  2&2&1&=u_1\\
-  -3&-\mathbf{2}&-1&=u_2
+  0&-3&2&=z\\ \hline
+  0&1&-2&=u_1\\
+  6&2&-1&=u_2\\
+  -3&-\mathbf{1}&1&=u_3
  \end{array}
- \qquad\longrightarrow\qquad
+ \quad\longrightarrow\quad
  \begin{array}{r|rr||l}
-  1&-u_2&-x_2&\\ \hline\hline
-  3/2&-1/2&3/2&=z\\ \hline
-  -1&1&0&=u_1\\
-  3/2&-1/2&1/2&=x_1
+  1&-u_3&-x_2&\\ \hline\hline
+  9&-3&-1&=z\\ \hline
+  -3&1&-1&=u_1\\
+  0&2&\mathbf{1}&=u_2\\
+  3&-1&-1&=x_1
+ \end{array}
+ \quad\longrightarrow\quad
+ \begin{array}{r|rr||l}
+  1&-u_3&-u_2&\\ \hline\hline
+  9&-1&1&=z\\ \hline
+  -3&3&1&=u_1\\
+  0&2&1&=x_2\\
+  3&1&1&=x_1
  \end{array}
 \]
-Żadna kolumna nie pozwala zwiększyć $u_1=-1-u_2$ do zera.
-Ograniczenia są sprzeczne.
+W środkowej tablicy tylko wzrost $x_2$ pozwala zwiększyć $u_1$,
+ale wiersz $u_2$ wymusza krok $\min\{3,0\}=0$. Po wymianie
+otrzymujemy $u_1=-3-3u_3-u_2\le-3$, co dowodzi sprzeczności.
 
 \begin{przyklad}[Krok zerowy i nieograniczoność]
-W przykładzie~\ref{przyklad:nieograniczony} maksymalizujemy $x_1+x_2$ przy $x_1-x_2\le 0$ i $x_1,x_2\ge 0$.
+W przykładzie~\ref{przyklad:nieograniczony} maksymalizujemy $3x_1-x_2$
+przy $x_1-2x_2\le0$, $2x_1-x_2\le6$ i $x_1,x_2\ge0$.
 \end{przyklad}
 
 \noindent\emph{Rozwiązanie.}
-Kolumna $x_2$ już na początku pozwala zwiększać cel bez ograniczeń.
-Sprawdźmy, co się stanie, gdy najpierw wybierzemy $x_1$.
+Wprowadzamy $x_1$ z krokiem $\min\{0/1,6/2\}=0$. Pozostajemy
+w punkcie $(0,0)$. Następnie wprowadzamy $x_2$ z krokiem $6/3=2$.
 \[
+ \setlength{\arraycolsep}{3.2pt}
  \begin{array}{r|rr||l}
   1&-x_1&-x_2&\\ \hline\hline
-  0&-1&-1&=z\\ \hline
-  0&\mathbf{1}&-1&=u_1
+  0&-3&1&=z\\ \hline
+  0&\mathbf{1}&-2&=u_1\\
+  6&2&-1&=u_2
  \end{array}
- \qquad\longrightarrow\qquad
+ \quad\longrightarrow\quad
  \begin{array}{r|rr||l}
   1&-u_1&-x_2&\\ \hline\hline
-  0&1&-2&=z\\ \hline
-  0&1&-1&=x_1
+  0&3&-5&=z\\ \hline
+  0&1&-2&=x_1\\
+  6&-2&\mathbf{3}&=u_2
+ \end{array}
+ \quad\longrightarrow\quad
+ \begin{array}{r|rr||l}
+  1&-u_1&-u_2&\\ \hline\hline
+  10&-1/3&5/3&=z\\ \hline
+  4&-1/3&2/3&=x_1\\
+  2&-2/3&1/3&=x_2
  \end{array}
 \]
-Krok $0/1=0$ zmienia bazę, pozostawiając punkt $(0,0)$.
-Teraz $u_1=0$, $x_2=t$ daje $x_1=t$ i $z=2t$ dla każdego
-$t\ge 0$. W kolumnie $x_2$ nie ma wiersza ograniczającego krok.
+W ostatniej tablicy wzrost $u_1$ zwiększa cel i obie zmienne bazowe.
+Przyjmując $u_1=3t$ i $u_2=0$, otrzymujemy $x_1=4+t$, $x_2=2+2t$
+oraz $z=10+t$ dla każdego $t\ge0$.
 
 \section{Rozwiązania optymalne i ich jednoznaczność}
 \label{sec:rozwiazania-pl}
