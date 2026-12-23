@@ -181,28 +181,40 @@ Dla zadania PL w postaci klasycznej zachodzi dokładnie jedna z możliwości.
 \end{enumerate}
 \end{twierdzenie}
 \begin{proof}
-Do układu $Ax\le b$, $x\ge0$ dopiszmy warunek $z=cx$ w postaci
-dwóch słabych nierówności. Pokażemy, że zbiór osiągalnych wartości $z$
-można opisać skończoną liczbą słabych nierówności liniowych względem
-samego $z$.
+Chcemy ustalić, dla jakich wartości $z$ istnieje dopuszczalny wektor $x$
+taki, że $cx=z$. Do układu $Ax\le b$, $x\ge0$ dopisujemy więc dwie
+nierówności $cx\le z$ i~$cx\ge z$, które razem wyrażają tę równość.
 
-Wyeliminujmy jedną zmienną, na przykład $x_n$. Nierówności, w których
-ona występuje, po podzieleniu przez odpowiedni współczynnik mają postać
+Ustalmy $x_1,\ldots,x_{n-1}$ oraz $z$. Kiedy można dobrać $x_n$, aby
+spełnić wszystkie ograniczenia? W każdym wierszu zawierającym $x_n$
+przenosimy pozostałe wyrazy na prawą stronę i dzielimy przez współczynnik
+przy $x_n$. Jeśli jest ujemny, zmieniamy zwrot nierówności. Otrzymujemy
+ograniczenia dolne i górne
 \[
-  x_n\ge L_i \quad\text{lub}\quad x_n\le U_j,
+  x_n\ge L_i \qquad\text{lub}\qquad x_n\le U_j,
 \]
-gdzie $L_i,U_j$ są funkcjami afinicznymi pozostałych zmiennych.
-Dla ustalonych wartości tych zmiennych da się dobrać $x_n$ wtedy i tylko
-wtedy, gdy $L_i\le U_j$ dla każdej pary $i,j$. Wystarczy bowiem wziąć
-największe dolne ograniczenie. Gdy któregoś rodzaju ograniczeń brak,
-zawsze można dobrać $x_n$. Pozostawiamy także warunki bez $x_n$.
+gdzie $L_i$ i $U_j$ są funkcjami afinicznymi pozostałych zmiennych,
+czyli wyrażeniami postaci $a_1x_1+\dots+a_{n-1}x_{n-1}+dz+e$.
 
-Powtarzamy tę operację dla $x_{n-1},\ldots,x_1$. Otrzymany zbiór
-wartości $z$ jest przecięciem skończenie wielu domkniętych półprostych,
-z ewentualnymi warunkami stałymi. Jeśli jest niepusty i ograniczony
-z góry, zawiera swój prawy koniec. Ponieważ na każdym etapie zachowaliśmy
-równoważność, ten koniec jest wartością $cx$ dla pewnego dopuszczalnego
-$x$. Pozostałe przypadki to pusty zbiór wartości i brak ograniczenia z góry.
+Jeśli takie $x_n$ istnieje, to dla każdej pary $i,j$ mamy
+$L_i\le x_n\le U_j$. I odwrotnie, jeśli $L_i\le U_j$ dla każdej pary,
+to wystarczy za $x_n$ przyjąć największe dolne ograniczenie $\max_i L_i$.
+Nie przekracza ono żadnego z górnych ograniczeń. Dolne ograniczenie
+$x_n\ge0$ mamy zawsze, więc ten wybór działa także wtedy, gdy brak górnych.
+
+Możemy więc zastąpić wszystkie wiersze zawierające $x_n$ nierównościami
+$L_i\le U_j$, a pozostałe zachować bez zmian. Na tym polega
+\emph{eliminacja} $x_n$. Nowy układ opisuje dokładnie te wartości
+pozostałych zmiennych, dla których można dobrać $x_n$.
+
+Tak samo eliminujemy kolejno $x_{n-1},\ldots,x_1$. Zostaje skończenie
+wiele nierówności postaci $\alpha z\le\beta$, które opisują wszystkie osiągalne
+wartości $z$. Jeśli układ jest sprzeczny, zbiór dopuszczalny jest pusty.
+Jeśli jest niesprzeczny i nie ma ograniczeń górnych, $z$ może być
+dowolnie duże. Jeśli układ jest niesprzeczny i ma ograniczenia górne,
+to najmniejsze z nich spełnia też wszystkie ograniczenia dolne.
+Ponieważ nierówności dopuszczają równość, wartość ta jest osiągalna
+i stanowi maksimum.
 \end{proof}
 
 \begin{przyklad}\label{przyklad:sprzeczny}
