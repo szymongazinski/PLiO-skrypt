@@ -4,14 +4,22 @@
 
 \section{Funkcja celu i zbiór dopuszczalny}
 
-Producent odzieży ma do dyspozycji $150\,\mathrm{m}^2$ tkaniny. Zysk
-z pary spodni jest większy niż ze spódnicy, ale na spodnie trzeba zużyć
-więcej materiału. Który wyrób opłaca się więc szyć w pierwszej kolejności?
-Żeby na to odpowiedzieć, trzeba odróżnić wielkości, o których decydujemy,
-od danych, które ograniczają nasz wybór.
+Producent ma $150\,\mathrm{m}^2$ tkaniny. Z pary spodni uzyskuje 70 zł
+zysku, ze spódnicy 60 zł. Czy powinien najpierw szyć spodnie?
+Para spodni wymaga $2\,\mathrm{m}^2$, a spódnica $1{,}5\,\mathrm{m}^2$.
+Z sześciu metrów kwadratowych można więc uszyć trzy pary spodni
+albo cztery spódnice. Pierwszy wybór daje 210 zł, drugi 240 zł.
+
+Niech $x_1$ oznacza liczbę par spodni, a $x_2$ liczbę spódnic.
+Plan $x=(60,10)^T$ zużywa $2\cdot60+1{,}5\cdot10=135$ metrów
+kwadratowych tkaniny i daje $f(x)=70\cdot60+60\cdot10=4800$ zł.
+Plan $(70,10)^T$ dałby więcej, ale wymaga $155\,\mathrm{m}^2$.
+Dlatego zyski porównujemy tylko wśród planów spełniających wszystkie
+warunki. Ich zbiór oznaczymy przez $D$.
 
 \begin{definicja}
-W \emph{zadaniu programowania matematycznego} (PM) szukamy punktu
+W \emph{zadaniu programowania matematycznego} (PM) w wersji
+maksymalizacyjnej szukamy punktu
 $x^*\in D$ takiego, że
 \[
   f(x^*)\ge f(x) \quad\text{dla każdego } x\in D.
@@ -22,14 +30,25 @@ decyzyjnymi}. Punkt $x^*$ jest \emph{rozwiązaniem optymalnym}.
 Liczba $f(x^*)=\max_{x\in D}f(x)$ jest \emph{wartością optymalną}.
 \end{definicja}
 
-Najpierw pytamy, czy istnieje choć jeden punkt dopuszczalny. Następnie
-badamy, czy funkcja celu jest na $D$ ograniczona z góry i czy osiąga swój
-kres górny. Dopiero wtedy ma sens wyznaczanie maksimum i punktów, w których
-jest ono osiągane. Różnicę widać dla $f(x)=x$ na $D=(0,1)$, gdzie kres
-górny jest równy $1$, ale żaden punkt nie realizuje tej wartości.
+Czy każda funkcja ograniczona z góry osiąga maksimum? Na przedziale
+$D=(0,1)$ dla $f(x)=x$ możemy podejść dowolnie blisko $1$. Każdy
+wybór $x$ poprawimy jednak, biorąc $(x+1)/2$. Kres górny wynosi $1$,
+ale maksimum nie istnieje. Do pytania, co zmieniają liniowe ograniczenia
+z nierównościami nieostrymi, wrócimy w twierdzeniu~\ref{tw:pl-przypadki}.
 
 \section{Postać klasyczna i standardowa}
 
+Wróćmy do planu $(60,10)^T$. Zostaje $150-135=15$ metrów kwadratowych
+tkaniny. Jeśli oznaczymy niewykorzystaną ilość przez $u$, to
+\[
+  2x_1+\tfrac32x_2\le150
+  \quad\Longleftrightarrow\quad
+  2x_1+\tfrac32x_2+u=150\quad\text{dla pewnego }u\ge0.
+\]
+Dla planu $(70,10)^T$ równanie wymagałoby $u=-5$. Właśnie warunek
+$u\ge0$ wyklucza zużycie większe od zapasu.
+
+\newpage
 \begin{definicja}
 W \emph{programowaniu liniowym} (PL) funkcja celu oraz lewe strony
 ograniczeń są liniowe. W \emph{postaci klasycznej} maksymalizujemy
@@ -38,11 +57,13 @@ ograniczeń są liniowe. W \emph{postaci klasycznej} maksymalizujemy
   \quad\text{przy warunkach}\quad
   \sum_{j=1}^n a_{ij}x_j\le b_i \quad (i=1,\ldots,m),\qquad x\ge 0.
 \]
-W \emph{postaci standardowej} wszystkie $m$ nierówności zastępujemy
-równaniami $\sum_j a_{ij}x_j=b_i$, nadal wymagając $x_j\ge 0$
-dla $j=1,\ldots,n$. Są to nazwy używane na tym kursie.
+W \emph{postaci standardowej} ograniczenia mają postać równań
+$\sum_j a_{ij}x_j=b_i$ i nadal wymagamy $x\ge0$. Przy przejściu
+od nierówności do równań liczba zmiennych może się zwiększyć.
 \end{definicja}
 
+W zapisie $a_{ij}$ indeks $i$ wybiera ograniczenie, a $j$ zmienną.
+Przykładowo wiersz $(2,3/2)$ opisuje zużycie tkaniny przez oba wyroby.
 \begin{fakt}[Zapis macierzowy]
 Niech $x=(x_1,\ldots,x_n)^T$, $b=(b_1,\ldots,b_m)^T$ oraz
 $c=(c_1,\ldots,c_n)$. Dla macierzy
@@ -55,6 +76,12 @@ $c=(c_1,\ldots,c_n)$. Dla macierzy
 \]
 postać klasyczna ma zapis $\max\{cx:Ax\le b,\ x\ge 0\}$, a standardowa
 $\max\{cx:Ax=b,\ x\ge 0\}$. Nierówności wektorowe czytamy współrzędnie.
+Wymiary iloczynów wyjaśniają, dlaczego $c$ jest wierszem, a $x$ kolumną.
+\[
+ \underbrace{c}_{1\times n}\,\underbrace{x}_{n\times1}\in\R,
+ \qquad \underbrace{A}_{m\times n}\,\underbrace{x}_{n\times1}
+ \le \underbrace{b}_{m\times1}.
+\]
 \end{fakt}
 \begin{proof}
 Iloczyn wiersza $c$ przez kolumnę $x$ to $\sum_j c_jx_j$.
@@ -111,16 +138,18 @@ Otrzymujemy zadanie
  \max\quad &70x_1+60x_2,\\
  &2x_1+\tfrac32x_2\le150,\qquad x_1\ge20,\qquad 0\le x_2\le10.
 \end{align*}
-Spódnica daje większy zysk z metra kwadratowego. Możemy to wykorzystać
-wprost, wyceniając całą tkaninę po 35 zł za metr kwadratowy i doliczając
-nadwyżkę za każdą spódnicę. Dla dowolnego planu dopuszczalnego
+Jak wykazać, że żaden plan nie da większego zysku? Para spodni daje
+35 zł z metra. Przy tej stawce tkanina na spódnicę byłaby warta
+$35\cdot1{,}5=52{,}5$ zł. Za każdą spódnicę doliczamy więc
+$60-52{,}5=7{,}5$ zł. Dla dowolnego planu dopuszczalnego
 \[
   70x_1+60x_2
   =35(2x_1+\tfrac32x_2)+\tfrac{15}{2}x_2
   \le 35\cdot150+\tfrac{15}{2}\cdot10=5325.
 \]
 Równość wymaga wykorzystania całej tkaniny i uszycia 10 spódnic.
-W modelu liniowym optimum to zatem $(67{,}5,10)$.
+Po odjęciu $15\,\mathrm{m}^2$ na spódnice zostaje $135\,\mathrm{m}^2$.
+W modelu ciągłym daje to $135/2=67{,}5$ par spodni.
 
 Jeżeli sprzedajemy tylko całe sztuki, przy $x_2\le8$ to samo
 oszacowanie daje co najwyżej $5310$ zł. Plan $(69,8)$ osiąga tę kwotę.
@@ -147,8 +176,9 @@ $D$ & $1$ & 0 & 0 & 2 & 100\\
 \end{tabular}
 \end{center}
 Koszt sztuki wyrobu $a$ wynosi $3\cdot2+4\cdot0{,}5=8$ dolarów.
-Analogicznie dla $b$ i $c$ otrzymujemy 12 i 16 dolarów. Aby obliczyć
-zysk, od ceny sprzedaży odejmujemy koszt. Szukamy więc
+Dla $b$ płacimy $2\cdot3+2\cdot2+4\cdot0{,}5=12$, dla $c$ zaś
+$3\cdot3+1\cdot2+6\cdot0{,}5+2\cdot1=16$. Od cen sprzedaży odejmujemy
+te koszty, a z każdego wiersza tabeli odczytujemy jedno ograniczenie.
 \[
  \max(6x_a+3x_b+6x_c)
  \quad\text{przy}\quad
@@ -160,7 +190,9 @@ zysk, od ceny sprzedaży odejmujemy koszt. Szukamy więc
   x_a,x_b,x_c\ge0.
  \end{cases}
 \]
-Surowiec $C$ pozwala od razu oszacować zysk z góry, bo
+Który wyrób najlepiej wykorzystuje surowiec $C$? Zysk na jednostkę
+tego surowca wynosi kolejno $6/4$, $3/4$ i $6/6$. Nawet przy najlepszej
+stawce $3/2$ zysk z całego zapasu nie przekroczy 300 dolarów, bo
 \[
  6x_a+3x_b+6x_c\le\tfrac32(4x_a+4x_b+6x_c)\le300.
 \]
@@ -171,6 +203,11 @@ daje 300 dolarów zysku.
 \end{przyklad}
 
 \section{Istnienie rozwiązania optymalnego}
+
+W obu zadaniach znaleźliśmy plan, którego zysk osiąga wyznaczoną granicę.
+Czy może się zdarzyć, że dopuszczalne zyski zbliżają się do skończonej
+granicy, a żaden plan jej nie osiąga? W programowaniu liniowym odpowiedź
+wynika ze sposobu eliminowania zmiennych.
 
 \begin{twierdzenie}\label{tw:pl-przypadki}
 Dla zadania PL w postaci klasycznej zachodzi dokładnie jedna z możliwości.
@@ -217,6 +254,7 @@ Ponieważ nierówności dopuszczają równość, wartość ta jest osiągalna
 i stanowi maksimum.
 \end{proof}
 
+\newpage
 \begin{przyklad}[Skończone maksimum]\label{przyklad:maksimum}
 Maksymalizujemy $z=3x_1-2x_2$ na zbiorze
 \[
@@ -258,6 +296,7 @@ ograniczeń. Na tej samej półprostej poprzednia funkcja celu
 $3x_1-2x_2=8-t$ maleje.
 \end{przyklad}
 
+\newpage
 \section{Metoda graficzna}
 
 W dwóch wymiarach nierówność $a_1x_1+a_2x_2\le b$ dla $(a_1,a_2)\ne(0,0)$
@@ -312,6 +351,7 @@ Jeżeli poziomicę można przesuwać dowolnie daleko w kierunku gradientu,
 zachowując jej przecięcie ze zbiorem dopuszczalnym, to funkcja celu
 jest nieograniczona z góry.
 
+\newpage
 \begin{samepage}
 \begin{przyklad}\label{przyklad:graficzna}
 Rozważmy zadanie

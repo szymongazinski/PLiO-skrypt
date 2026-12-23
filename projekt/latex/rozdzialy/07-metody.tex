@@ -1,9 +1,9 @@
 % Wykład 11. Przykłady liczbowe odpowiadają programowi w przyklady/.
 \section{Poszukiwanie minimum w praktyce}
 
-Porównamy metody na tej samej funkcji. W przykładzie obliczeniowym
-drugi kwadrat ma inny znak przy stałej niż w poprzednim przykładzie
-kwadratowym. Teraz przyjmujemy
+Jak sprawdzić, czy metoda numeryczna znalazła minimum? Wybierzmy
+funkcję, dla której potrafimy je wyznaczyć bez komputera. W programie
+dołączonym do skryptu używamy funkcji
 \[
   f(x,y)=(x-1)^2+(y-2)^2+3.
 \]
@@ -40,10 +40,43 @@ współrzędne, a długość przesunięcia wynosi $\sqrt2\,\delta$.
 
 \section{Metoda sympleksu Neldera--Meada}
 
+\begin{przyklad}[Pierwsza iteracja na trójkącie]
+Dla $f(x,y)=(x-1)^2+(y-2)^2+3$ i $\varepsilon=0{,}01$ wybieramy
+wydłużony trójkąt o wierzchołkach
+$(-1,-1)$, $(2,2)$ i $(10{,}5,20+\sqrt3/2)$. Po uporządkowaniu
+\[
+\begin{array}{c|c|r}
+ i&x_i&f(x_i)\\ \hline
+ 0&(2,2)&4\\
+ 1&(-1,-1)&16\\
+ 2&(10{,}5,\ 20+\sqrt3/2)&\approx449{,}177
+\end{array}
+\]
+Najgorszą wartość daje $x_2$. Zostawiamy na miejscu dwa lepsze punkty.
+Środek łączącego je odcinka to $c=(x_0+x_1)/2=(0{,}5,0{,}5)$.
+Odbijamy $x_2$ względem $c$, czyli przechodzimy z $x_2$ do $c$
+i jeszcze raz o ten sam wektor. Otrzymujemy
+\[
+ x_r=c+(c-x_2)=(-9{,}5,-19-\sqrt3/2).
+\]
+Wartość $f(x_r)\approx591{,}373$ jest nawet większa niż $f(x_2)$.
+Zamiast przechodzić na drugą stronę, sprawdzamy połowę drogi od $x_2$
+do $c$. Ten ruch nazywamy \emph{kontrakcją wewnętrzną}.
+\[
+ x_w=(c+x_2)/2=(5{,}5,\ 10{,}25+\sqrt3/4),\qquad
+ f(x_w)\approx98{,}645.
+\]
+Zastępujemy $x_2$ przez $x_w$. W 21. kroku największa odległość
+od najlepszego wierzchołka spada do około $0{,}00914$. Otrzymujemy
+$x_0\approx(1{,}001248,\ 1{,}996814)$ i $f(x_0)\approx3{,}000012$.
+\end{przyklad}
+
 \begin{definicja}
 \emph{Sympleksem} w $\R^n$ nazywamy otoczkę wypukłą $n+1$
 afinicznie niezależnych punktów $x_0,\ldots,x_n$. Oznacza to,
 że wektory $x_i-x_0$ dla $i=1,\ldots,n$ są liniowo niezależne.
+Otoczka wypukła składa się ze wszystkich kombinacji wypukłych tych
+punktów. W naszym przykładzie są to punkty trójkąta wraz z brzegiem.
 Na prostej sympleksem jest odcinek, na płaszczyźnie trójkąt,
 a w przestrzeni trójwymiarowej czworościan.
 \end{definicja}
@@ -93,36 +126,11 @@ $\max_{0\le i\le n}\|x_i-x_0\|<\varepsilon$, zwracamy $x_0$ jako
 przybliżenie. W przeciwnym razie zaczynamy kolejną iterację.
 
 \begin{uwaga}
-Przy numerowaniu od zera porównujemy odbicie najpierw z $x_0$,
-a w drugim przypadku z $x_{n-1}$. Porównanie w drugim przypadku
-z $x_n$ przechwyciłoby również cały trzeci przypadek.
-Wtedy program nigdy nie wykonałby kontrakcji zewnętrznej.
+Dlaczego w drugim przypadku porównujemy $f(x_r)$ z $f(x_{n-1})$? Na przykład dla wartości $4,16,449$
+odbicie o wartości 20 poprawia najgorszy punkt, ale przegrywa z drugim.
+Sprawdzamy wtedy kontrakcję zewnętrzną. Gdybyśmy przyjmowali od razu
+każde odbicie lepsze od najgorszego punktu, pominęlibyśmy tę próbę.
 \end{uwaga}
-
-\begin{przyklad}[Pierwsza iteracja na trójkącie]
-Dla funkcji kwadratowej i $\varepsilon=0{,}01$ wybieramy, jak
-w doświadczeniu z zajęć, wydłużony trójkąt o wierzchołkach
-$(-1,-1)$, $(2,2)$ i $(10{,}5,20+\sqrt3/2)$. Po uporządkowaniu
-\[
-\begin{array}{c|c|r}
- i&x_i&f(x_i)\\ \hline
- 0&(2,2)&4\\
- 1&(-1,-1)&16\\
- 2&(10{,}5,\ 20+\sqrt3/2)&\approx449{,}177
-\end{array}
-\]
-Środek $c=(0{,}5,0{,}5)$ daje odbicie
-$x_r=2c-x_2=(-9{,}5,-19-\sqrt3/2)$.
-Ponieważ $f(x_r)\approx591{,}373>f(x_2)$, liczymy
-\[
- x_w=(c+x_2)/2=(5{,}5,\ 10{,}25+\sqrt3/4),\qquad
- f(x_w)\approx98{,}645.
-\]
-Zastępujemy $x_2$ przez $x_w$. W 21. kroku największa odległość
-od najlepszego wierzchołka spada do około $0{,}00914$. Otrzymujemy
-$x_0\approx(1{,}001248,\ 1{,}996814)$ i $f(x_0)\approx3{,}000012$.
-\end{przyklad}
-
 
 \section{Gradienty sprzężone i zmienna metryka}
 
@@ -139,6 +147,34 @@ rozwiązuje układ $H_kd_k=-g_k$. Można też wykorzystać wyniki
 wcześniejszych kroków.
 
 \subsection{Metoda gradientów sprzężonych}
+
+\begin{przyklad}[Dwa kierunki sprzężone]
+Niech $f(x,y)=\tfrac12(x^2+2y^2)$ i $x_0=(2,1)^T$. Wtedy
+$H=\operatorname{diag}(1,2)$, $g_0=(2,2)^T$ oraz $d_0=(-2,-2)^T$.
+Pierwszy kierunek znamy z porównania z metodą Newtona. Tym razem
+dobierzemy krok minimalizujący funkcję wzdłuż tego kierunku.
+\[
+ \varphi_0(t)=\tfrac12(2-2t)^2+(1-2t)^2,\qquad
+ \varphi'_0(t)=-8+12t.
+\]
+Z równania $-8+12t=0$ otrzymujemy
+\[
+ t_0=\frac8{12}=\frac23,\quad
+ x_1=(2/3,-1/3)^T,\quad g_1=(2/3,-2/3)^T.
+\]
+Jak wybrać drugi kierunek, żeby zachować wynik pierwszej minimalizacji?
+W punkcie $x_1$ mamy $g_1^Td_0=0$. Po przesunięciu o $td_1$ gradient
+tej funkcji kwadratowej wyniesie $g_1+tHd_1$. Jego iloczyn skalarny
+z $d_0$ nadal będzie zerem, jeżeli $d_1^THd_0=0$.
+
+Szukamy $d_1=-g_1+\gamma_1d_0$. Ponieważ $Hd_0=(-2,-4)^T$,
+\[
+ 0=(-g_1+\gamma_1d_0)^THd_0=-\tfrac43+12\gamma_1.
+\]
+Stąd $\gamma_1=1/9$ oraz $d_1=(-8/9,4/9)^T$.
+Dla $t_1=3/4$ dostajemy $x_1+t_1d_1=(0,0)^T$.
+Oba kwadraty znikają, więc osiągnęliśmy minimum.
+\end{przyklad}
 
 \begin{definicja}
 Dla $H\succ0$ dwa wektory $d,e$ nazywamy \emph{sprzężonymi względem
@@ -161,6 +197,8 @@ Wariant Polaka--Ribière'a korzysta z samych gradientów,
  \gamma_k=\frac{(g_k-g_{k-1})^Tg_k}{g_{k-1}^Tg_{k-1}}.
 \]
 Jeżeli $g_{k-1}=0$, poprzednią iterację należało już zakończyć.
+W przykładzie powyżej $g_1-g_0=(-4/3,-8/3)^T$, więc drugi wzór
+daje $(8/9)/8=1/9$, tak samo jak rachunek z hesjanem.
 
 \begin{fakt}
 Po dokładnej minimalizacji wzdłuż $d_{k-1}$ z minimum wewnątrz
@@ -173,21 +211,20 @@ Dlatego $g_k^Td_k=-\|g_k\|^2+\gamma_k g_k^Td_{k-1}<0$.
 Przy niedokładnym doborze kroku sprawdzamy znak $g_k^Td_k$. Gdy
 nie uzyskaliśmy kierunku spadku, można zacząć ponownie od $-g_k$.
 
-\begin{przyklad}[Dwa kierunki sprzężone]
-Niech $f(x,y)=\tfrac12(x^2+2y^2)$ i $x_0=(2,1)^T$. Wtedy
-$H=\operatorname{diag}(1,2)$, $g_0=(2,2)^T$ oraz $d_0=(-2,-2)^T$.
-Dla tej formy kwadratowej
-$\varphi_k'(t)=g_k^Td_k+t d_k^THd_k$. Stąd
-\[
- t_0=\frac8{12}=\frac23,\quad
- x_1=(2/3,-1/3)^T,\quad g_1=(2/3,-2/3)^T.
-\]
-Oba wzory dają $\gamma_1=1/9$. Zatem $d_1=(-8/9,4/9)^T$.
-Rzeczywiście $d_1^THd_0=16/9-16/9=0$ i dla $t_1=3/4$
-otrzymujemy $x_1+t_1d_1=(0,0)^T$. Osiągnęliśmy minimum.
-\end{przyklad}
-
 \subsection{Metoda BFGS}
+
+Przesuńmy się z $(5,2)^T$ do $(1,2)^T$ dla funkcji
+$f(x,y)=(x-1)^2+(y-2)^2+3$. Przesunięcie wynosi $r=(-4,0)^T$,
+a gradient zmienił się z $(8,0)^T$ na $(0,0)^T$, czyli o $s=(-8,0)^T$.
+Chcemy z tej zmiany gradientu odzyskać przesunięcie. Macierz
+\[
+ V_1=\begin{pmatrix}1/2&0\\0&1\end{pmatrix}
+ \quad\text{spełnia}\quad
+ V_1\begin{pmatrix}-8\\0\end{pmatrix}=\begin{pmatrix}-4\\0\end{pmatrix}.
+\]
+W drugiej współrzędnej nic się nie zmieniło. Ten krok nie mówi więc,
+jak przeskalować drugi kierunek. Zobaczymy, jak aktualizować macierz,
+korzystając z informacji z kolejnych kroków.
 
 W metodach zmiennej metryki $d_k=-V_k g_k$, gdzie $V_k$ przybliża
 odwrotność hesjanu. Początkowa macierz $V_0$ jest symetryczna i dodatnio
@@ -197,7 +234,10 @@ określona, zwykle $V_0=I$. Dla przejścia z $x_{k-1}$ do $x_k$ oznaczmy
 \]
 Dla funkcji kwadratowej o stałym hesjanie $H$ zachodzi $s=Hr$.
 To podpowiada, aby wymagać od kolejnego przybliżenia równości
-$V_ks=r$. Wzór Broydena--Fletchera--Goldfarba--Shanno ma postać
+$V_ks=r$. Iloczyn $s^Tr$ jest liczbą, natomiast
+$rr^T$ i $sr^T$ są macierzami $n\times n$. Dzięki temu wszystkie
+składniki poniższego wzoru Broydena--Fletchera--Goldfarba--Shanno
+mają ten sam wymiar co $V$.
 \begin{equation}
  \label{eq:bfgs}
  V_k=V+\left(1+\frac{s^TVs}{s^Tr}\right)\frac{rr^T}{s^Tr}
@@ -224,9 +264,8 @@ $P^Tu=u-\rho s(r^Tu)=u$, więc $u=0$.
 
 W szczególności $g_k^Td_k=-g_k^TV_kg_k<0$ dla $g_k\ne0$.
 Gdy $s^Tr\le0$, w załączonym programie zachowujemy dotychczasowe $V$.
-Iloczyn $rr^T$ jest macierzą, a $r^Tr$ liczbą. W NumPy dla
-jednowymiarowej tablicy \texttt{r} odpowiadają im odpowiednio
-\texttt{np.outer(r, r)} i \texttt{r @ r}.
+W NumPy dla jednowymiarowej tablicy \texttt{r} macierz $rr^T$ obliczamy
+przez \texttt{np.outer(r, r)}, a liczbę $r^Tr$ przez \texttt{r @ r}.
 
 \section{Kontrola obliczeń numerycznych}
 
@@ -242,10 +281,16 @@ mniejszej wartości niż $t=1$. Po zmniejszeniu $\delta$ do $1/2$
 próba $t=1/2$ daje $3$. Dalsze połowienia nic już nie zmieniają.
 Otrzymujemy $x_1=(1,2)^T$ i $\|g_1\|=0<0{,}01$.
 
-W BFGS mamy $r=(-4,0)^T$, $s=(-8,0)^T$, $s^Tr=32$ i
-$V_1=\operatorname{diag}(1/2,1)$. Przybliżenie jest już dokładne
-w kierunku, w którym wykonaliśmy krok. Nie uzyskaliśmy jeszcze
-informacji o krzywiźnie w drugim kierunku.
+Sprawdźmy teraz, czy wzór~\eqref{eq:bfgs} daje macierz z początku
+poprzedniego podrozdziału. Dla $r=(-4,0)^T$, $s=(-8,0)^T$ mamy
+$s^Tr=32$ i $s^Ts=64$. Przy $V_0=I$ dostajemy
+\[
+ V_1=I+3\begin{pmatrix}1/2&0\\0&0\end{pmatrix}
+          -\begin{pmatrix}2&0\\0&0\end{pmatrix}
+     =\begin{pmatrix}1/2&0\\0&1\end{pmatrix}.
+\]
+W pierwszym kierunku otrzymaliśmy dokładny współczynnik odwrotności
+hesjanu. W drugim pozostała początkowa jedynka.
 \end{przyklad}
 
 W procedurze jednowymiarowej badamy najpierw $t+\delta$, potem
@@ -255,6 +300,25 @@ $\delta<0{,}001$. Użycie dodatniego gradientu w połączeniu z ujemnym
 $t$ mogłoby dać ten sam punkt, lecz przy $t>0$ potrzebujemy znaku minus.
 Jeśli punkt się nie zmienia mimo dużej normy gradientu, zgłaszamy brak
 postępu. Taki wynik wymaga ponownego zbadania kroku lub kierunku.
+
+\noindent\textbf{Jak porównać wyniki programu?}
+Wszystkie cztery obliczenia dotyczą tej samej funkcji z minimum równym 3.
+\begin{center}
+\begin{tabular}{@{}llr@{}}
+ \toprule
+ Metoda & Co liczy program & Wynik licznika\\
+ \midrule
+ Kroki próbne & przeglądy kierunków & 41\\
+ Nelder--Mead & operacje na trójkącie & 21\\
+ Najszybszy spadek & przyjęte kroki & 1\\
+ BFGS & przyjęte kroki & 1\\
+ \bottomrule
+\end{tabular}
+\end{center}
+Pojedynczy krok gradientowy może wymagać wielu obliczeń wartości
+funkcji podczas doboru $t$. Ponadto metody startują z różnych punktów
+i mają różne warunki zatrzymania. Z samych liczników nie wynika więc,
+która metoda wykonała najmniej pracy.
 
 \subsection{Pozostałe funkcje testowe}
 

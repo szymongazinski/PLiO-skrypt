@@ -5,16 +5,48 @@
 \section{Zagadnienie transportowe}
 \label{sec:transport}
 
-W statycznym modelu produkcji bez efektu skali podwojenie produkcji
-podwaja zużycie surowców i koszt zmienny. Podobnie w zadaniu diety
-lub doboru mieszanki nawozów ilość każdego składnika jest sumą
-jego ilości w poszczególnych produktach. Przy znanych stopach zwrotu
-$r_j$, niezależnych od wielkości inwestycji $x_j$, zysk wynosi
-$\sum_j r_jx_j$. We wszystkich tych przykładach można użyć modelu
-liniowego. Ceny i koszty mogą zależeć od okresu, o ile znamy je z góry.
-Jeśli niektóre dobra są niepodzielne, otrzymujemy zadanie całkowitoliczbowe
-lub mieszane.
+\begin{przyklad}[Dwa magazyny i dwóch odbiorców]\label{prz:transport}
+Magazyny $A_1,A_2$ mają odpowiednio 4 i 3 jednostki towaru.
+Odbiorcy $B_1,B_2$ potrzebują 2 i 5 jednostek. Jak rozdzielić dostawy,
+żeby zapłacić jak najmniej? W macierzy kosztów $C$ wiersz wskazuje
+magazyn, a kolumna odbiorcę. Tak samo czytamy plan $X$.
+\[
+ C=\begin{pmatrix}5&1\\2&4\end{pmatrix},
+ \qquad
+ \begin{array}{c|cc|c}
+ X&B_1&B_2&\text{podaż}\\\hline
+ A_1&x_{11}&x_{12}&4\\
+ A_2&x_{21}&x_{22}&3\\\hline
+ \text{popyt}&2&5&7
+ \end{array}
+\]
+Na przykład na trasie $A_2\to B_1$ płacimy $2x_{21}$. W pierwszym
+wierszu musi być $x_{11}+x_{12}=4$, w pierwszej kolumnie
+$x_{11}+x_{21}=2$. Gdy ustalimy $x_{11}=t$, wiemy już, ile wysłać
+na każdej z pozostałych tras.
+\[
+ X(t)=\begin{pmatrix}t&4-t\\2-t&1+t\end{pmatrix},
+ \qquad 0\le t\le2.
+\]
+Dolna granica wynika z $x_{11}\ge0$, górna z $x_{21}\ge0$. Sumujemy
+koszty czterech tras.
+\[
+ K_C(X(t))=5t+(4-t)+2(2-t)+4(1+t)=12+6t.
+\]
+Najmniejszy koszt to 12 dla $t=0$. Pierwszy magazyn wysyła wszystkie
+4 jednostki do $B_2$, a drugi wysyła 2 do $B_1$ i jedną do $B_2$.
+Obaj odbiorcy dostają dokładnie tyle, ile zamówili.
+\end{przyklad}
 
+Oznaczmy podaż przez $A=(4,3)$, a popyt przez $B=(2,5)$. W większej
+tabeli nadal sumujemy ilości wzdłuż wierszy i kolumn.
+Stały koszt jednostkowy sprawia, że łączny koszt jest liniowy.
+Tak samo liczymy zawartość składników w diecie lub mieszance nawozów,
+zużycie surowców przy stałych normach i zysk $\sum_j r_jx_j$
+przy ustalonych stopach zwrotu $r_j$. Jeśli towar jest niepodzielny,
+dodajemy warunki całkowitoliczbowości.
+
+\newpage
 \begin{definicja}
 Dostawcy $A_1,\ldots,A_m$ dysponują ilościami $a_1,\ldots,a_m$
 pewnego produktu. Odbiorcy $B_1,\ldots,B_n$ zgłaszają zapotrzebowanie
@@ -47,7 +79,12 @@ istnieje wtedy i tylko wtedy, gdy podaż i popyt są równe, tj.
 Sumując (Z1) po $i$ i (Z2) po $j$, w obu przypadkach otrzymujemy
 $\sum_{i,j}x_{ij}$. Odwrotnie, niech $T$ oznacza wspólną sumę.
 Jeśli $T=0$, wystarczy plan zerowy. Gdy $T>0$, kładziemy
-$x_{ij}=a_i b_j/T$. Wówczas $\sum_jx_{ij}=a_i$ i $\sum_ix_{ij}=b_j$.
+$x_{ij}=a_i b_j/T$. Każdy dostawca przeznacza dla odbiorcy $j$ część
+$b_j/T$ swojego zapasu. Sumy wierszy i kolumn wynoszą
+\[
+ \sum_jx_{ij}=\frac{a_i}{T}\sum_j b_j=a_i,\qquad
+ \sum_ix_{ij}=\frac{b_j}{T}\sum_i a_i=b_j. \qedhere
+\]
 \end{proof}
 
 Jeżeli podaż przewyższa popyt, dodajemy fikcyjnego odbiorcę, który
@@ -60,35 +97,30 @@ z rzeczywistych dostaw, niedobór oznacza sprzeczność.
 
 \subsection{Plan początkowy i poprawa planu}
 
-Zagadnienie transportowe jest zadaniem PL. Możemy też skorzystać
-ze szczególnej postaci ograniczeń. W pierwszej fazie szukamy
-dopuszczalnego planu bazowego. W drugiej zmieniamy bazę tak, by zachować
-bilanse i nie zwiększać kosztu. W przypadku degeneracji zmiana bazy
-może pozostawić koszt bez zmian.
-
-\begin{przyklad}
-Wyznaczyć najtańszy plan transportu dla danych
+Co zrobić, jeśli bilanse nie wyznaczają planu za pomocą jednej liczby?
+Zobaczmy, jak poprawić plan bez rozwiązywania wszystkich równań od nowa.
+W przykładzie~\ref{prz:transport} zacznijmy od lewego górnego pola.
+Wysyłamy tam $\min\{4,2\}=2$ jednostki. Uzupełniamy pozostałe pola
+według bilansów. Otrzymujemy plan po lewej.
 \[
-  A=(4,3),\qquad B=(2,5),\qquad
-  C=\begin{pmatrix}5&1\\2&4\end{pmatrix}.
+ \begin{pmatrix}2&2\\0&3\end{pmatrix}
+ +s\begin{pmatrix}-1&1\\1&-1\end{pmatrix}
+ =\begin{pmatrix}2-s&2+s\\s&3-s\end{pmatrix}.
 \]
-\end{przyklad}
+W macierzy zmian każdy wiersz i każda kolumna sumują się do zera.
+Dlatego podaż i popyt pozostają bez zmian. Z każdej przeniesionej
+jednostki oszczędzamy $5+4-1-2=6$. Możemy przenieść najwyżej
+$\min\{2,3\}=2$ jednostki. Koszt spada z 24 do $24-2\cdot6=12$.
 
-\noindent\emph{Rozwiązanie.}
-Zaczynamy od lewego górnego pola. Wysyłamy $2$ jednostki od $A_1$
-do $B_1$, pozostałe $2$ od $A_1$ do $B_2$ oraz $3$ od $A_2$ do $B_2$.
-Aby zmniejszyć dostawę $x_{11}$ o jednostkę, musimy zwiększyć
-$x_{12}$ i $x_{21}$ o jednostkę oraz o tyle samo zmniejszyć $x_{22}$.
-Oszczędzamy wtedy $5+4-1-2=6$. Wszystkie plany otrzymamy, kładąc
-$t=x_{11}$ i korzystając z bilansów. Mamy
-\[
-  X(t)=\begin{pmatrix}t&4-t\\2-t&1+t\end{pmatrix},
-  \qquad 0\le t\le2,\qquad K_C(X(t))=12+6t.
-\]
-Plan początkowy $X(2)$ kosztuje $24$. Minimum wynosi $12$ i osiągamy
-je dla $X(0)$.
+W metodzie sympleks dla transportu zaczynamy od dopuszczalnego planu
+bazowego. Przy zmianie bazy zachowujemy bilanse i nie zwiększamy kosztu.
+Przy degeneracji krok może wynieść zero.
 
 \subsection{Zmiana jednostek i kosztów}
+
+Jeśli za załadunek każdej jednostki dopłacamy 2, koszt najlepszego
+planu wzrośnie z 12 do $12+2\cdot7=26$. Każdy inny plan także przewozi
+7 jednostek, więc różnice kosztów pozostaną takie same.
 
 \begin{fakt}
 Niech $X$ będzie planem optymalnym dla danych $(A,B,C)$, $K$ jego
@@ -166,6 +198,28 @@ Przydział poza przekątną spełnia jednak zakaz.
 \section{Modelowanie zapasów}
 \label{sec:zapasy}
 
+\begin{przyklad}[Ile wyprodukować na zapas?]\label{prz:zapas}
+W kolejnych dwóch miesiącach trzeba dostarczyć 2 i 5 sztuk. Można
+wyprodukować najwyżej 4 sztuki miesięcznie, po 3 zł w pierwszym miesiącu
+i 5 zł w drugim. Magazyn mieści 2 sztuki. Przechowanie sztuki przez
+miesiąc kosztuje 1 zł. Na początku i na końcu magazyn ma być pusty.
+
+Niech $t$ oznacza liczbę sztuk przeniesionych na drugi miesiąc.
+W pierwszym trzeba wyprodukować $2+t$, w drugim $5-t$.
+Warunek $5-t\le4$ daje $t\ge1$, a $2+t\le4$ i pojemność magazynu
+dają $t\le2$. Koszt wynosi
+\[
+ 3(2+t)+t+5(5-t)=31-t.
+\]
+Sztuka wyprodukowana wcześniej kosztuje wraz z przechowaniem $3+1=4$ zł
+zamiast 5 zł. Opłaca się więc odłożyć $t=2$ sztuki.
+Produkujemy kolejno 4 i 3 sztuki, płacąc $12+2+15=29$ zł.
+\end{przyklad}
+
+Jak opisać ten sam przepływ przez więcej miesięcy? Zapas na koniec
+jednego miesiąca staje się zapasem na początek następnego. W naszym
+przykładzie $m_1=0$, $m_2=0+4-2=2$ i $m_3=2+3-5=0$.
+
 \begin{definicja}
 W miesiącach $i=1,\ldots,N$ znamy popyt $p_i$. Oznaczmy przez $x_i$
 wielkość produkcji, a przez $m_i$ zapas na \emph{początku} miesiąca $i$.
@@ -199,23 +253,16 @@ wymaga odrębnego ujęcia. Przy dodatniej opłacie $d_i$ wystarczy zmienna
 binarna $y_i$, warunek $x_i\le X_{\max}y_i$ i koszt $c_ix_i+d_iy_i$.
 Dla $x_i>0$ musimy przyjąć $y_i=1$, a dla $x_i=0$ opłaca się wziąć $y_i=0$.
 
-\begin{przyklad}
-W dwóch miesiącach popyt wynosi kolejno $2$ i $5$, a jednostkowe
-koszty produkcji $3$ i $5$. Niech $X_{\max}=4$, $M_{\max}=2$, $M=1$.
-Magazyn ma być pusty na początku i na końcu.
-\end{przyklad}
-
-\noindent\emph{Rozwiązanie.}
-Dla $t=m_2$ mamy $x_1=2+t$ oraz $x_2=5-t$.
-W drugim miesiącu możemy wyprodukować najwyżej $4$, więc $t\ge1$.
-Z pojemności magazynu i zdolności produkcyjnej wynika $t\le2$.
-Łączny koszt to
-\[
-  3(2+t)+t+5(5-t)=31-t.
-\]
-Optymalny plan wynosi $(x_1,x_2)=(4,3)$, a minimalny koszt $29$.
-
 \subsection{Produkcja jako transport w czasie}
+
+W przykładzie~\ref{prz:zapas} dwie sztuki z pierwszego miesiąca trafiają
+do odbiorców od razu, dwie czekają miesiąc, a trzy produkujemy na bieżąco.
+Jeśli wiersze odpowiadają produkcji, a kolumny zużyciu, plan ma postać
+\[
+ X=\begin{pmatrix}2&2\\0&3\end{pmatrix}.
+\]
+W lewym dolnym rogu stoi zero, ponieważ w drugim miesiącu jest już
+za późno na realizację pierwszego zamówienia.
 
 Dla $m_1=m_{N+1}=0$ oraz liniowych kosztów produkcji $c_i x_i$ niech
 $x_{ij}$ oznacza ilość wyprodukowaną w miesiącu $i$ na potrzeby
@@ -241,6 +288,20 @@ jako dodatkową dostawę dostępną przed pierwszym miesiącem, a wymagany
 zapas końcowy jako dodatkowy popyt po ostatnim miesiącu.
 
 \subsection{Programowanie dynamiczne}
+
+Policzmy ten sam koszt od końca. Przy zapasie jednej sztuki w drugim
+miesiącu musimy wyprodukować cztery po 5 zł, a przy dwóch wystarczą trzy.
+Dla całych sztuk mamy więc dwie możliwości.
+\[
+ \begin{array}{c|ccc}
+ m_2&\text{produkcja i magazyn w I}&\text{produkcja w II}&\text{razem}\\\hline
+ 1&3\cdot3+1=10&4\cdot5=20&30\\
+ 2&4\cdot3+2=14&3\cdot5=15&29
+ \end{array}
+\]
+Koszt drugiego miesiąca zależy tylko od zapasu na jego początku.
+W dłuższym planie warto więc raz policzyć koszt dalszej produkcji
+dla każdego możliwego zapasu i korzystać z niego przy wcześniejszych decyzjach.
 
 Przy dowolnej postaci kosztu produkcji można oprzeć obliczenia na stanie
 magazynu. Niech $V_i(m)$ będzie kresem dolnym kosztów od miesiąca $i$
@@ -277,6 +338,27 @@ jest domknięty i ograniczony.
 \section{Układanie harmonogramu}
 \label{sec:harmonogram}
 
+\begin{przyklad}[Preferowane godziny i okienka]
+Jedna grupa ma odbyć dwie lekcje z jednym nauczycielem w jednej sali.
+Trzy kolejne godziny mają wagi $4,1,3$. Za każdą godzinę przerwy
+między lekcjami odejmujemy 3 punkty. Które terminy wybrać?
+\[
+ \begin{array}{c|ccc}
+ \text{godziny}&\text{suma wag}&\text{kara}&\text{wynik}\\\hline
+ (1,2)&4+1&0&5\\
+ (1,3)&4+3&3&4\\
+ (2,3)&1+3&0&4
+ \end{array}
+\]
+Bez kary wygrałyby godziny pierwsza i trzecia. Po odjęciu kary
+najlepsze są dwie pierwsze. Wolna trzecia godzina nie jest okienkiem,
+bo grupa skończyła już zajęcia.
+\end{przyklad}
+
+Jak wykryć kolizje w większym planie? Najpierw ustalamy, kogo
+lub czego nie możemy przydzielić dwukrotnie w tej samej godzinie.
+W sumie pozostawiamy te indeksy ustalone, a po pozostałych sumujemy.
+
 Dla $m$ grup, $n$ nauczycieli, $p$ przedziałów czasowych i $s$ sal
 wprowadzamy zmienne binarne $x_{ijk\ell}$. Zmienna jest równa $1$,
 gdy grupa $i$ ma zajęcia z nauczycielem $j$ w terminie $k$ w sali $\ell$.
@@ -299,13 +381,8 @@ dodajemy indeks przedmiotu i rozpisujemy wymagane liczby godzin.
 Liczba indeksów służy wyłącznie opisowi zmiennych i nie wpływa na
 liniowość modelu. Podobnie układamy harmonogram obron prac dyplomowych.
 
-\begin{przyklad}[Preferowane godziny i okienka]
-Dla wag $w_{ijk\ell}$ można maksymalizować
-$\sum_{i,j,k,\ell} w_{ijk\ell}x_{ijk\ell}$. Jak uwzględnić również
-przerwy między zajęciami?
-\end{przyklad}
-
-\noindent\emph{Rozwiązanie.}
+Przy wagach $w_{ijk\ell}$ maksymalizujemy sumę
+$\sum_{i,j,k,\ell}w_{ijk\ell}x_{ijk\ell}$ pomniejszoną o kary.
 Niech $h_{ik}=\sum_{j,\ell}x_{ijk\ell}$ oznacza zajętość grupy $i$.
 Dla każdych trzech godzin $a<k<b$ tego samego dnia żądamy
 \[
@@ -315,23 +392,33 @@ Jeżeli grupa ma zajęcia przed i po wolnej godzinie $k$, to prawa strona
 dla pewnych $a,b$ wynosi $1$. W pozostałych przypadkach wystarcza
 $y_{ik}=0$. Odejmując od funkcji celu $\lambda\sum_{i,k}y_{ik}$
 dla $\lambda>0$, w optimum płacimy zatem za każdą godzinę okienka.
-
-Niech jedna grupa ma odbyć dwie lekcje z jednym nauczycielem w jednej
-sali. Trzem kolejnym godzinom przypisano wagi $4,1,3$. Bez kary
-wygralibyśmy $4+3=7$ punktów, wybierając godziny pierwszą i trzecią.
-Dla $\lambda=3$ wyniki par $(1,2)$, $(1,3)$ i $(2,3)$ wynoszą kolejno
-$5,4,4$, więc optymalne są dwie pierwsze godziny.
+Dla zajętości $(1,0,1)$ prawa strona wynosi $1+1-0-1=1$.
+Gdy zajęcia są w godzinach pierwszej i drugiej, otrzymujemy
+$1+0-1-1=-1$, więc można przyjąć $y_{i2}=0$.
 
 \section{Metoda cięć Gomory'ego}
 \label{sec:gomory}
 
-W metodzie podziału i ograniczeń z jednego zadania tworzyliśmy dwa.
-Możemy też pozostawić jedno zadanie i dopisać do niego nierówność.
-Ma ona wykluczyć bieżące niecałkowite optimum relaksacji, a zachować
-wszystkie punkty dopuszczalne PLC. Taką nierówność nazywamy
-\emph{cięciem}.
+W przykładzie~\ref{prz:plc-podzial} dodanie drugiej nierówności
+do podwojonej pierwszej dało $5x_1\le28$. Relaksacja dopuszcza
+$x_1=28/5$, ale dla całkowitego $x_1$ wiemy więcej.
+\[
+ x_1\le\tfrac{28}5=5+\tfrac35\quad\Longrightarrow\quad x_1\le5.
+\]
+Dopisując $x_1\le5$, usuwamy optimum relaksacji i zachowujemy wszystkie
+dopuszczalne punkty całkowite. To właśnie jest \emph{cięcie}.
+Jak odczytać je z tablicy, gdy nie widać od razu, które wiersze dodać?
 
 \subsection{Wyprowadzenie cięcia ułamkowego}
+
+Po dodaniu zmiennych uzupełniających w tym samym zadaniu mamy
+$5x_1+2u_1+u_2=28$. Dzieląc przez 5, otrzymujemy
+\[
+ x_1+\tfrac25u_1+\tfrac15u_2=5+\tfrac35.
+\]
+Skoro $x_1$ jest całkowite i nie przekracza 5, pozostałe składniki
+muszą dać co najmniej $3/5$. Dla $u_1=u_2=0$ dają zero. Właśnie
+dlatego nierówność odcina bieżące rozwiązanie bazowe.
 
 Rozwiążmy relaksację i zapiszmy jej optymalną tablicę w konwencji
 z rozdziału~\ref{chap:sympleks}. Przez $w_i$ oznaczamy zmienne bazowe,
@@ -349,7 +436,8 @@ Wybieramy wiersz
 \end{equation}
 Jeżeli jest kilka takich wierszy, zgodnie z konwencją wykładu bierzemy
 największe $i$. Dla $a\in\R$ oznaczmy $\{a\}=a-\lfloor a\rfloor$.
-W szczególności $\{-1/4\}=3/4$.
+Dla liczb ujemnych zaokrąglamy w dół. Na przykład
+$\lfloor-1/4\rfloor=-1$, więc $\{-1/4\}=-1/4-(-1)=3/4$.
 
 \begin{twierdzenie}[Cięcie ułamkowe Gomory'ego]
 Każde dopuszczalne rozwiązanie całkowitoliczbowe spełnia nierówność
@@ -463,15 +551,37 @@ do pozostałych równań. Otrzymujemy
 Ponieważ $z=33/2-u_1/2-5u_3/2$, maksimum nowej relaksacji
 osiągamy dla $u_1=u_3=0$. Wciąż mamy $x_2=3/2$.
 
-\smallskip
-\noindent\emph{Drugie cięcie.}
-W wierszu $x_2$ oba współczynniki mają część ułamkową $1/2$,
-gdyż $\lfloor-1/2\rfloor=-1$. Stąd
+\newpage
+\noindent\emph{Drugie cięcie.} Po pierwszym cięciu otrzymaliśmy
+plan $(5,3/2)$. Zmienna $x_1$ ma już wartość całkowitą, więc pracujemy
+z wierszem $x_2$. Przepiszmy go, zwracając uwagę na znaki w nagłówkach.
+\[
+ x_2=\tfrac32-\tfrac12u_1+\tfrac12u_3
+ \quad\Longleftrightarrow\quad
+ x_2+\tfrac12u_1-\tfrac12u_3=\tfrac32.
+\]
+Czy ujemny współczynnik przy $u_3$ da ujemny składnik cięcia?
+Część ułamkowa jest zawsze nieujemna, ponieważ odejmujemy podłogę.
+\[
+ \left\{\tfrac12\right\}=\tfrac12-0=\tfrac12,\qquad
+ \left\{-\tfrac12\right\}=-\tfrac12-(-1)=\tfrac12.
+\]
+Po prawej stronie także zostaje $3/2-1=1/2$. Wobec tego
 \[
   \frac12u_1+\frac12u_3\ge\frac12,\qquad
   u_4=\frac{u_1+u_3-1}{2}=6-x_1-x_2.
 \]
-Wyznaczamy $u_1=1-u_3+2u_4$. Po podstawieniu dostajemy
+Ostatnią równość sprawdzamy, podstawiając $u_1=8-x_1-2x_2$
+oraz $u_3=5-x_1$. Dodaliśmy więc warunek $x_1+x_2\le6$.
+Punkt $(5,3/2)$ go narusza, a punkt $(5,1)$ leży na jego brzegu.
+
+Aby przeliczyć tablicę, wyznaczamy $u_1=1-u_3+2u_4$. Na przykład
+w wierszu celu otrzymujemy
+\[
+ z=\tfrac{33}2-\tfrac12(1-u_3+2u_4)-\tfrac52u_3
+   =16-2u_3-u_4.
+\]
+Tak samo podstawiamy do pozostałych wierszy.
 \[
  \begin{array}{r|rr||l}
   1&-u_3&-u_4&\\ \hline\hline
@@ -484,7 +594,9 @@ Wyznaczamy $u_1=1-u_3+2u_4$. Po podstawieniu dostajemy
 \]
 Teraz $z=16-2u_3-u_4\le16$, a dla $u_3=u_4=0$ otrzymujemy
 $(x_1,x_2)=(5,1)$. Jest to ten sam wynik co na
-rysunku~\ref{rys:plc-podzial}.
+rysunku~\ref{rys:plc-podzial}. Możemy go sprawdzić wprost.
+Pierwsze ograniczenie daje $5+2=7\le8$, drugie $15-4=11\le12$,
+a cel ma wartość $3\cdot5+1=16$.
 
 \newpage
 \subsection{Zmienne ciągłe w wierszu cięcia}
@@ -499,6 +611,11 @@ Zastosowanie~\eqref{eq:gomory-ciecie} dałoby
 $0\ge1/2$, bo $\{1\}=0$. W dowodzie nie wolno było zaokrąglić prawej
 strony, skoro lewa mogła przyjąć wartość niecałkowitą.
 \end{uwaga}
+
+W tym przykładzie jedyna dopuszczalna wartość całkowita $w$ to zero.
+Trzeba zatem zachować $v=1/2$. Przy budowie cięcia od współczynnika
+zmiennej ciągłej nie odejmujemy jego części całkowitej. Zobaczmy,
+jak uwzględnić również współczynniki ujemne.
 
 \begin{fakt}[Cięcie dla zadania mieszanego]
 Niech w~\eqref{eq:gomory-wiersz} zmienna $w_i$ ma być całkowita
@@ -546,4 +663,6 @@ cięcie sprowadza się do nierówności
   \qquad\text{czyli}\qquad x_2\le3.
 \]
 W ten sposób jednym cięciem otrzymaliśmy dokładnie tę granicę, którą
-dał podział względem $x_2$. Optimum nowej relaksacji to $M=(24/7,3)$.
+dał podział względem $x_2$. Na krawędzi $7x_1+6x_2=42$ mamy
+$z=60+3x_2/7$. Wybieramy więc $x_2=3$, skąd $x_1=(42-18)/7=24/7$.
+Otrzymujemy ponownie punkt $M=(24/7,3)$ i wartość $429/7$.

@@ -124,8 +124,32 @@ Dopuszczalne rozwiązanie bazowe nazywamy
 \end{itemize}
 \end{definicja}
 
+\newpage
 \section{Tablica sympleksowa}
 \label{sec:tablica-sympleksowa}
+
+W przykładzie~\ref{prz:wybor-bazy} wybraliśmy najpierw bazę $u_1,u_2,u_3$.
+Zamiast przepisywać równania po każdej zmianie bazy, zachowamy tylko
+współczynniki. Porównajmy oba zapisy wiersz po wierszu.
+\[
+ \begin{aligned}
+ z&=3x_1+2x_2,\\
+ u_1&=6-x_1-x_2,\\
+ u_2&=10-2x_1-x_2,\\
+ u_3&=4-x_1
+ \end{aligned}
+ \qquad\longleftrightarrow\qquad
+ \begin{array}{r|rr||l}
+  1&-x_1&-x_2&\\ \hline\hline
+  0&-3&-2&=z\\ \hline
+  6&1&1&=u_1\\
+  10&2&1&=u_2\\
+  4&1&0&=u_3
+ \end{array}
+\]
+Dlaczego w wierszu celu widnieje $-3$? Nagłówek kolumny to $-x_1$,
+więc wpis daje $(-3)(-x_1)=3x_1$. Gdy $x_1=x_2=0$, zostają tylko
+liczby z pierwszej kolumny. Odczytujemy z niej $z=0$ i zapasy $6,10,4$.
 
 Dla początkowej bazy $B=I_m$ mamy $w=u=b-Ax$ i $v=x$.
 Dla $x=0$ otrzymujemy $z=0$ oraz $u=b$, więc to rozwiązanie bazowe
@@ -159,9 +183,14 @@ po prawej zaś tablicę dla dowolnej bazy.
   \alpha_{m0}&\alpha_{m1}&\cdots&\alpha_{mn}&=w_m
  \end{array}
 \]
-Znaki minus stoją już w nagłówkach kolumn. Jeżeli więc w wierszu
-$z$ pod $-v_j$ widnieje $-4$, to wzrost $v_j$ o jednostkę przy
-ustalonych pozostałych zmiennych niebazowych zwiększa $z$ o $4$.
+W obu tablicach pierwsza kolumna zawiera wartości dla $v=0$.
+Wiersz celu mówi, jak zmieni się $z$, gdy zwiększymy jedną zmienną
+niebazową. Pozostałe wiersze mówią, jak daleko możemy się posunąć,
+zanim któraś zmienna bazowa stałaby się ujemna.
+
+Dlaczego w ogóle interesują nas rozwiązania bazowe? W dwóch wymiarach
+wskazywaliśmy na rysunku wierzchołki. Teraz możemy je wyznaczać,
+wybierając kolumny macierzy.
 
 \begin{fakt}
 Każde dopuszczalne rozwiązanie bazowe wyznacza wierzchołek
@@ -192,6 +221,34 @@ pozostają tylko współrzędne zerowe.
 \section{Piwotyzacja}
 \label{sec:piwotyzacja}
 
+Zwiększajmy $x_2$ w pierwszej tablicy, pozostawiając $x_1=0$.
+Wówczas $u_1=6-x_2$, $u_2=10-x_2$ i $u_3=4$. Jako pierwsza do zera
+spadnie $u_1$, gdy $x_2=6$. Chcemy więc zamienić role $x_2$ i $u_1$.
+Z równania $u_1=6-x_1-x_2$ wyznaczamy $x_2$ i podstawiamy do pozostałych
+wierszy, nadal traktując $x_1$ jako zmienną.
+\[
+ \begin{aligned}
+ x_2&=6-x_1-u_1,\\
+ u_2&=10-2x_1-(6-x_1-u_1)=4-x_1+u_1,\\
+ u_3&=4-x_1,\\
+ z&=3x_1+2(6-x_1-u_1)=12+x_1-2u_1.
+ \end{aligned}
+\]
+Zerując teraz $x_1,u_1$, dostajemy punkt $(0,6)$ o wartości $12$.
+Porównajmy tablicę po tej zmianie z poprzednią. W nagłówku zamiast
+$-x_2$ pojawia się $-u_1$, a wiersz $u_1$ stał się wierszem $x_2$.
+\[
+ \begin{array}{r|rr||l}
+  1&-x_1&-u_1&\\ \hline\hline
+  12&-1&2&=z\\ \hline
+  6&1&1&=x_2\\
+  4&1&-1&=u_2\\
+  4&1&0&=u_3
+ \end{array}
+\]
+Na przykład znak $-1$ w wierszu $u_2$ pod $-u_1$ daje składnik
+$+u_1$. Tę samą zamianę możemy przeprowadzić na współczynnikach.
+
 \begin{definicja}
 Niech $\alpha_{ij}\ne 0$, gdzie $i,j\ge 1$.
 \emph{Piwotyzacja} względem \emph{elementu głównego} $\alpha_{ij}$
@@ -200,6 +257,9 @@ W nagłówku kolumny $j$ wpisujemy $-w_i$, a po prawej stronie
 wiersza $i$ wpisujemy $v_j$.
 \end{definicja}
 
+We wzorach poniżej $i$ oznacza wiersz zmiennej wychodzącej
+z bazy, a $j$ kolumnę zmiennej wchodzącej. Kreska oznacza nowy wpis.
+Po prawej stronie każdego wzoru używamy wyłącznie starej tablicy.
 \begin{fakt}
 Współczynniki $\bar\alpha$ po piwotyzacji spełniają wzory
 \begin{align*}
@@ -222,15 +282,30 @@ Z $i$-tego równania układu \eqref{eq:slownik-sympleks} obliczamy
        -\sum_{\substack{\ell=1\\\ell\ne j}}^n
         \frac{\alpha_{i\ell}}{\alpha_{ij}}v_\ell.
 \]
-To jest nowy wiersz $i$. W pozostałych wierszach podstawiamy
-uzyskane wyrażenie w miejsce $v_j$. Współczynnik przy $w_i$
-wynosi teraz $\alpha_{kj}/\alpha_{ij}$, więc pod nagłówkiem
-$-w_i$ wpisujemy jego przeciwieństwo. Po zebraniu wyrazów stałych
-oraz wyrazów przy każdym $-v_\ell$ dostajemy ostatni wzór.
+To jest nowy wiersz $i$. W wierszu $k\ne i$ podstawiamy otrzymane
+wyrażenie w miejsce $v_j$. Zapiszmy osobno wyraz wolny, składnik
+z $w_i$ oraz pozostałe wyrazy.
+\[
+ w_k=\left(\alpha_{k0}-\frac{\alpha_{kj}\alpha_{i0}}{\alpha_{ij}}\right)
+ +\frac{\alpha_{kj}}{\alpha_{ij}}w_i
+ -\sum_{\substack{1\le\ell\le n\\\ell\ne j}}
+ \left(\alpha_{k\ell}-\frac{\alpha_{kj}\alpha_{i\ell}}{\alpha_{ij}}\right)v_\ell.
+\]
+Pod nagłówkiem $-w_i$ wpisujemy zatem $-\alpha_{kj}/\alpha_{ij}$.
+Dla $k=0$ po lewej stoi $z$, a rachunek pozostaje taki sam.
 \end{proof}
+
+Sprawdźmy wyraz wolny w wierszu celu po wprowadzeniu $x_2$.
+W starej tablicy mamy $\alpha_{00}=0$, $\alpha_{02}=-2$,
+$\alpha_{10}=6$ i $\alpha_{12}=1$. Wzór daje
+$\bar\alpha_{00}=0-(-2)\cdot6/1=12$, zgodnie z podstawieniem.
 
 \section{Wybór elementu głównego}
 \label{sec:fazy-sympleks}
+
+W punkcie $(0,6)$ możemy już zwiększać zysk. W zadaniu odzieżowym
+start $(0,0)$ narusza natomiast warunek $x_1\ge20$. Zanim porównamy
+zyski, musimy spełnić zamówienie. Stąd podział algorytmu na dwie fazy.
 
 W \emph{fazie I} szukamy dowolnego dopuszczalnego rozwiązania
 bazowego albo wykazujemy sprzeczność ograniczeń.
@@ -247,6 +322,12 @@ Wiersz z $\alpha_{i0}\ge 0$ ogranicza krok z góry jedynie wtedy,
 gdy $\alpha_{ij}>0$. Dopuszcza wówczas $t\le\alpha_{i0}/\alpha_{ij}$.
 
 \subsection{Faza I. Szukanie punktu dopuszczalnego}
+
+Dla $x_2=0$ w zadaniu odzieżowym mamy $u_1=x_1-20$ i $u_3=150-2x_1$.
+Aby usunąć niedobór w pierwszym wierszu, potrzeba kroku $20$.
+Wiersz tkaniny pozwala na krok $150/2=75$, więc wystarczy zasobów.
+Gdyby któryś z niższych wierszy osiągnął zero wcześniej, trzeba byłoby
+najpierw zmienić bazę w tym wierszu.
 
 \begin{enumerate}
  \item Wybieramy największy indeks $k\ge 1$, dla którego
@@ -267,12 +348,11 @@ gdy $\alpha_{ij}>0$. Dopuszcza wówczas $t\le\alpha_{i0}/\alpha_{ij}$.
    pierwszeństwo wierszowi $k$. Wracamy do pierwszego kroku.
 \end{enumerate}
 
-Pierwszy iloraz określa, kiedy $w_k$ osiągnie zero. Pozostałe
-pilnują, aby zmienne z wierszy poniżej $k$ pozostały nieujemne.
-Jeżeli wcześniej wyzeruje się jedna z nich, zmieniamy bazę
-i dalej zwiększamy $w_k$. Gdy $w_k$ wyjdzie z bazy, do wiersza
-$k$ trafi nieujemne $v_j$ i następnego ujemnego wyrazu wolnego trzeba
-będzie szukać wyżej.
+Pierwszy iloraz określa krok potrzebny do wyzerowania $w_k$.
+Pozostałe wyznaczają dopuszczalne kroki w niższych wierszach.
+Jeśli któryś z nich ograniczy nas wcześniej, powtarzamy wybór kolumny
+dla tego samego $k$. Kiedy $w_k$ opuści bazę, wszystkie wiersze od $k$
+w dół mają nieujemne wyrazy wolne.
 
 \begin{uwaga}
 Gdy wszystkie niższe wyrazy wolne są dodatnie, wybieramy
@@ -287,13 +367,19 @@ ujawnia sprzeczność.
 
 \subsection{Faza II. Maksymalizacja funkcji celu}
 
+Wróćmy do $z=12+x_1-2u_1$ po pierwszej piwotyzacji. Przy $u_1=0$ wzrost $x_1$ o $t$ podnosi
+wartość celu o $t$. Warunki $x_2=6-t\ge0$ oraz $u_2=u_3=4-t\ge0$
+dają $t\le\min\{6,4,4\}=4$. Dochodzimy do $(4,2)$ z wartością $16$.
+Oba zapasy $u_2,u_3$ wyczerpują się jednocześnie. Wystarczy wymienić
+jedną z tych zmiennych, druga pozostanie w bazie z wartością zero.
+
 \begin{enumerate}
  \item Rozpatrujemy kolumny $j\ge 1$ z $\alpha_{0j}<0$.
    Jeżeli ich nie ma, to z \eqref{eq:slownik-sympleks} dla
    wszystkich $v\ge 0$ mamy $z\le\alpha_{00}$. Równość osiągamy
    dla $v=0$, $w_i=\alpha_{i0}$. Wśród tych zmiennych odczytujemy
    wartości $x_1,\ldots,x_n$.
- \item Dla wybranej kolumny $j$ szukamy minimum
+ \item Dla wybranej kolumny $j$ wykonujemy \emph{test ilorazów}. Szukamy minimum
  \[
    t_*=\min_{i\ge 1,\ \alpha_{ij}>0}
           \frac{\alpha_{i0}}{\alpha_{ij}}.
@@ -316,6 +402,11 @@ porównanie ilorazów daje jedynie informację o długości kroku.
 
 \subsection{Skończoność algorytmu}
 
+W ostatnim kroku mogliśmy wymienić $u_2$ albo $u_3$. Obie bazy
+opisywałyby punkt $(4,2)$. Jeśli ponumerujemy zmienne w kolejności
+$x_1,x_2,u_1,u_2,u_3$, to przy remisie wybierzemy $u_2$, bo ma
+mniejszy numer. Reguła poniżej stosuje ten sam porządek w każdym kroku.
+
 Baz jest co najwyżej $\binom{n+m}{m}$. Jeżeli każdy krok
 fazy II jest dodatni, wartość celu rośnie ściśle, więc żadna
 baza się nie powtórzy. Przy kroku zerowym zmienia się baza,
@@ -337,6 +428,10 @@ Rozważmy najpierw fazę II. Gdyby powtórzyła się baza, wszystkie
 kroki pomiędzy jej wystąpieniami miałyby długość zero,
 bo wartość celu nie maleje, a każdy dodatni krok ją zwiększa.
 Wszystkie tablice tego cyklu opisywałyby ten sam punkt.
+
+Ten sam kierunek zmiany można teraz opisać w dwóch tablicach.
+W jednej pokażemy, że zwiększa cel, w drugiej, że go zmniejsza.
+Aby uzyskać tę sprzeczność, trzeba wybrać odpowiednią parę tablic.
 
 Niech $q_r$ będzie zmienną o największym numerze spośród tych,
 które w cyklu zmieniają przynależność do bazy. Oznaczmy przez $T$
@@ -562,6 +657,12 @@ oraz $z=10+t$ dla każdego $t\ge0$.
 \section{Rozwiązania optymalne i ich jednoznaczność}
 \label{sec:rozwiazania-pl}
 
+W przykładzie~\ref{przyklad:graficzna} oba końce odcinka $AB$ dają
+wartość $20$. Co z jego środkiem? Każda lewa strona ograniczenia
+jest tam średnią swoich wartości w $A$ i $B$, więc nadal spełnia
+ograniczenie. Tak samo zysk wynosi $(20+20)/2=20$. Zamiast połówek
+możemy użyć dowolnych nieujemnych wag o sumie jeden.
+
 \begin{definicja}
 \emph{Kombinacją wypukłą} punktów $x^{(1)},\ldots,x^{(s)}\in\R^n$
 nazywamy punkt
@@ -613,6 +714,11 @@ $x_1=0$. Dla maksymalizacji decydujące jest ograniczenie celu
 \end{uwaga}
 
 \subsection{Jak rozpoznać wynik po tablicy}
+
+W fazie I czytamy wiersz z ujemnym wyrazem wolnym i pytamy, czy
+można go zwiększyć. W fazie II czytamy kolumnę, w której rośnie cel,
+i pytamy, czy któryś wiersz ogranicza krok. Zobaczmy, co oznacza
+brak takiego wpisu w każdym z tych dwóch testów.
 
 \begin{przyklad}[Brak kolumny w fazie I]
 Rozważmy tablicę

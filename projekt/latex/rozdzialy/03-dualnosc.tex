@@ -7,10 +7,42 @@
 
 W przykładzie~\ref{prz:sympleks-odcinek} wystarczy pomnożyć
 nierówność $2x_1+x_2\le 10$ przez $2$, aby otrzymać
-$4x_1+2x_2\le 20$. W ten sposób bez żadnej piwotyzacji
+$4x_1+2x_2\le 20$. W ten sposób bez piwotyzacji
 oszacowaliśmy z góry wartość funkcji celu. Jak znaleźć najlepsze
 oszacowanie, gdy trzeba do tego użyć kilku nierówności?
 
+Wróćmy do przykładu~\ref{prz:wybor-bazy}. Punkt $(4,2)$ daje
+$3\cdot4+2\cdot2=16$. Czy można uzyskać więcej? Dodajmy pierwsze
+dwie nierówności stronami.
+\[
+ \begin{aligned}
+ x_1+x_2&\le6,\\
+ 2x_1+x_2&\le10,\\[-2pt]
+ \hline
+ 3x_1+2x_2&\le16.
+ \end{aligned}
+\]
+Punkt $(4,2)$ osiąga zatem największą możliwą wartość.
+Użyliśmy kolejno mnożników $1,1,0$, bo trzecia nierówność $x_1\le4$
+nie była potrzebna.
+
+\emph{Jak znaleźć takie mnożniki bez zgadywania?}
+Pomnóżmy kolejne ograniczenia przez $y_1,y_2,y_3\ge0$, żeby zachować
+zwrot nierówności. Po dodaniu dostajemy
+\[
+ (y_1+2y_2+y_3)x_1+(y_1+y_2)x_2\le6y_1+10y_2+4y_3.
+\]
+Ponieważ $x_1,x_2\ge0$, wystarczy, by współczynnik przy $x_1$ wynosił
+co najmniej $3$, a przy $x_2$ co najmniej $2$. Szukamy najmniejszej
+z uzyskanych w ten sposób górnych granic, czyli rozwiązujemy zadanie
+\[
+ \min(6y_1+10y_2+4y_3),\quad
+ y_1+2y_2+y_3\ge3,\quad y_1+y_2\ge2,\quad y\ge0.
+\]
+Z trzech ograniczeń powstały trzy zmienne, a z dwóch kolumn macierzy
+powstały dwa warunki. Dlatego w ogólnym zapisie pojawi się transpozycja.
+
+\newpage
 \begin{definicja}
 Niech $A=(a_{ij})$ będzie macierzą o $m$ wierszach i $n$ kolumnach,
 $b\in\R^m$ wektorem kolumnowym, a $c=(c_1,\ldots,c_n)$
@@ -26,10 +58,14 @@ wektorem wierszowym. Dla \emph{zadania prymalnego} (pierwotnego)
  \min b^T y,\qquad A^T y\ge c^T,\quad y\ge 0.
  \tag{D}
 \end{equation*}
-Każdemu ograniczeniu zadania \eqref{eq:prymalne} odpowiada
-jedna zmienna $y_i$, a każdej zmiennej $x_j$ odpowiada jedno
-ograniczenie zadania \eqref{eq:dualne}. W zapisie sumacyjnym
-otrzymujemy
+Przy przejściu do zadania dualnego zamieniamy role wierszy i kolumn.
+\[
+ \underbrace{A^T}_{n\times m}\,\underbrace{y}_{m\times1}
+ \ge \underbrace{c^T}_{n\times1},\qquad
+ \underbrace{b^T}_{1\times m}\,\underbrace{y}_{m\times1}\in\R.
+\]
+Każdy wiersz $A$ daje jedną zmienną $y_i$, a każda kolumna jedno
+ograniczenie dualne. Rozpiszmy oba zadania obok siebie.
 \[
  \begin{array}{ll}
  \displaystyle\max\sum_{j=1}^n c_jx_j&
@@ -60,6 +96,13 @@ do \eqref{eq:prymalne}.
 \section{Słaba dualność i warunki optymalności}
 \label{sec:slaba-dualnosc}
 
+Nie każdy wybór mnożników daje równie dokładne oszacowanie.
+W pierwszym zadaniu tego rozdziału weźmy $y=(2,0,1)^T$.
+Otrzymujemy $2(x_1+x_2)+x_1\le2\cdot6+4=16$.
+Natomiast $y=(2,1,0)^T$ daje tylko $3x_1+2x_2\le4x_1+3x_2\le22$.
+Oba oszacowania są poprawne. Już jedno z nich, zestawione z wartością
+planu $(4,2)$, wystarcza do wykazania optymalności.
+
 \begin{twierdzenie}[Słaba dualność]
 \label{tw:slaba-dualnosc}
 Jeżeli $x$ jest dopuszczalny w \eqref{eq:prymalne}, a $y$
@@ -70,8 +113,9 @@ w \eqref{eq:dualne}, to
 \end{twierdzenie}
 
 \begin{proof}
-Mnożymy $j$-tą nierówność dualną przez $x_j\ge 0$,
-a $i$-tą prymalną przez $y_i\ge 0$. Po zsumowaniu mamy
+Mamy dwa kroki. Z $c^T\le A^Ty$ i $x\ge0$ wynika $cx\le y^TAx$.
+Z $Ax\le b$ i $y\ge0$ wynika $y^TAx\le y^Tb$. Po rozpisaniu
+środkowego wyrażenia widać, że zmienia się tylko kolejność sumowania.
 \[
   \sum_{j=1}^n c_jx_j
   \le\sum_{j=1}^n\sum_{i=1}^m a_{ij}y_i x_j
@@ -91,6 +135,14 @@ Dla dowolnych dopuszczalnych $x,y$ ze słabej dualności wynika
   cx\le b^T y^*=cx^*\le b^T y. \qedhere
 \]
 \end{proof}
+
+\emph{Gdzie w oszacowaniu tracimy dokładność?}
+Dla $x=(4,2)^T$ i $y=(2,1,0)^T$ różnica wynosi $22-16=6$.
+Przy obu zmiennych współczynnik zwiększyliśmy o jeden, stąd strata
+$1\cdot4+1\cdot2=6$. Druga możliwa strata powstaje, gdy niewykorzystany
+zapas mnożymy przez dodatnią cenę. Jeśli chcemy równości, każdy
+niewykorzystany zasób musi mieć cenę zero, a przy każdej dodatniej
+zmiennej współczynnik musi być dokładny.
 
 \begin{fakt}[Warunki komplementarności]
 \label{fakt:komplementarnosc}
@@ -133,10 +185,14 @@ przy warunkach
   -y_1+2y_3\ge 70,\qquad
   y_2+\tfrac32 y_3\ge 60,\qquad y_1,y_2,y_3\ge 0.
 \]
-Dla $x^*=(135/2,10)^T$ pierwsze ograniczenie prymalne ma zapas,
-więc aby uzyskać równość wartości, kładziemy $y_1=0$.
-Obie współrzędne $x^*$ są dodatnie, toteż obie nierówności dualne
-muszą być równościami. Stąd $y_3=35$ oraz $y_2=7{,}5$.
+Dla $x^*=(135/2,10)^T$ zapas pierwszego ograniczenia wynosi
+$135/2-20=95/2$. Aby $y_1\cdot95/2=0$, musimy mieć $y_1=0$.
+Oba wyroby produkujemy w dodatnich ilościach. Z warunków
+komplementarności otrzymujemy więc kolejno
+\[
+  2y_3=70\quad\Longrightarrow\quad y_3=35,\qquad
+  y_2=60-\tfrac32\cdot35=7{,}5.
+\]
 Otrzymaliśmy dopuszczalne mnożniki. Pomnożenie ograniczenia
 liczby spódnic przez $7{,}5$, a ograniczenia tkaniny przez $35$
 i dodanie stronami daje
@@ -148,6 +204,15 @@ liniowym, jak i mnożniki $y^*=(0,15/2,35)^T$ są optymalne.
 
 \section{Silna dualność}
 \label{sec:silna-dualnosc}
+
+Skąd wziąć optymalne ceny, jeśli znamy już ostatnią tablicę?
+W przykładzie~\ref{prz:sympleks-odziez} mamy
+\[
+ z=5325-35u_3-\tfrac{15}{2}u_2.
+\]
+Współczynniki przy $-u_1,-u_2,-u_3$ wynoszą $0,15/2,35$.
+To te same liczby, które wyznaczyliśmy z warunków komplementarności.
+Pokażemy, dlaczego ten odczyt działa dla dowolnej tablicy optymalnej.
 
 \begin{twierdzenie}[Silna dualność]
 \label{tw:silna-dualnosc}
@@ -199,30 +264,10 @@ zadanie prymalne.
 Dowód podaje sposób odczytania mnożników z ostatniej tablicy.
 Jeśli $u_i$ jest niebazowa, to $y_i$ jest wpisem w wierszu celu
 pod $-u_i$. Jeśli $u_i$ jest bazowa, przyjmujemy $y_i=0$.
-W przykładzie~\ref{prz:sympleks-odziez} wiersz ten ma postać
-$z=5325-35u_3-\frac{15}{2}u_2$, co daje dokładnie mnożniki
-wyznaczone wcześniej.
 \end{uwaga}
 
+\newpage
 \subsection{Sprzeczność i nieograniczoność}
-
-\begin{wniosek}
-\label{wn:dualnosc-przypadki}
-Jeżeli oba zadania są dopuszczalne, oba mają rozwiązania
-optymalne o tej samej wartości. Jeżeli jedno jest nieograniczone
-w kierunku optymalizacji, drugie jest sprzeczne. Jeżeli jedno
-jest sprzeczne, drugie może być nieograniczone albo sprzeczne.
-\end{wniosek}
-
-\begin{proof}
-Każdy dopuszczalny punkt dualny ogranicza z góry prymalny cel,
-a każdy dopuszczalny punkt prymalny ogranicza z dołu dualny cel.
-To wyjaśnia przypadek nieograniczoności. Przy dopuszczalności
-obu zadań istnienie ekstremów wynika z twierdzenia
-\ref{tw:pl-przypadki}, a ich równość z silnej dualności.
-Jeżeli jedno zadanie jest sprzeczne, drugie nie może mieć
-skończonego optimum, bo przeczyłoby to silnej dualności.
-\end{proof}
 
 \begin{przyklad}
 Sprzeczność zadania prymalnego nie wystarcza do stwierdzenia
@@ -241,6 +286,24 @@ Zatem przy sprzeczności zadania prymalnego wniosek
 o nieograniczoności zadania dualnego wymaga dodatkowego założenia,
 że zadanie dualne jest dopuszczalne.
 \end{przyklad}
+
+\begin{wniosek}
+\label{wn:dualnosc-przypadki}
+Jeżeli oba zadania są dopuszczalne, oba mają rozwiązania
+optymalne o tej samej wartości. Jeżeli jedno jest nieograniczone
+w kierunku optymalizacji, drugie jest sprzeczne. Jeżeli jedno
+jest sprzeczne, drugie może być nieograniczone albo sprzeczne.
+\end{wniosek}
+
+\begin{proof}
+Każdy dopuszczalny punkt dualny ogranicza z góry prymalny cel,
+a każdy dopuszczalny punkt prymalny ogranicza z dołu dualny cel.
+To wyjaśnia przypadek nieograniczoności. Przy dopuszczalności
+obu zadań istnienie ekstremów wynika z twierdzenia
+\ref{tw:pl-przypadki}, a ich równość z silnej dualności.
+Jeżeli jedno zadanie jest sprzeczne, drugie nie może mieć
+skończonego optimum, bo przeczyłoby to silnej dualności.
+\end{proof}
 
 Możliwe pary wyników zestawia poniższa tabela. Dla zadania
 prymalnego nieograniczoność oznacza, że funkcja celu może

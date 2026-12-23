@@ -4,6 +4,17 @@
 
 \section{Relaksacja liniowa}
 
+Czy plan produkcji można po prostu zaokrąglić? W przykładzie
+\ref{przyklad:odziez} najlepszy plan ciągły $(67{,}5,10)$ daje 5325 zł.
+Przy 68 parach spodni i 10 spódnicach potrzeba $136+15=151$ metrów
+kwadratowych tkaniny. Przy 67 parach i 10 spódnicach zysk wynosi 5290 zł.
+Wiemy już, że plan $(69,8)$ daje 5310 zł.
+
+Wynik 5325 zł nadal jest użyteczny. Każdy plan w całych sztukach
+wolno było wybrać także w modelu ciągłym, więc szukany zysk mieści się
+między 5310 a 5325 zł. Takie dwie granice pozwalają wykluczyć wiele
+planów bez sprawdzania ich po kolei.
+
 \begin{definicja}
 Zadanie programowania liniowego, w którym wszystkie zmienne decyzyjne
 mają przyjmować wartości całkowite, nazywamy \emph{zadaniem programowania
@@ -41,10 +52,32 @@ ograniczenie górne $U$ możemy zastąpić przez $\lfloor U\rfloor$.
 \section{Metoda podziału i ograniczeń}
 \label{sec:podzial}
 
-Rozważmy maksymalizację. Każdemu węzłowi drzewa przyporządkujemy
-podproblem. W korzeniu znajduje się pierwotne zadanie. Zapamiętujemy
-najlepszy znaleziony punkt dopuszczalny zadania wyjściowego i jego
-wartość $L$. Dopóki takiego punktu nie znamy, przyjmujemy $L=-\infty$.
+W planie $(67{,}5,10)$ liczba par spodni jest ułamkowa. Każdy plan
+całkowity spełnia dokładnie jeden z warunków
+\[
+ x_1\le67\qquad\text{lub}\qquad x_1\ge68.
+\]
+W pierwszej grupie nawet przy 10 spódnicach dostaniemy najwyżej
+$70\cdot67+60\cdot10=5290$ zł. Mamy już 5310 zł, więc tę grupę
+możemy pominąć. W drugiej grupie przy $x_1=68$ pozostaje 14 metrów kwadratowych
+tkaniny, czyli miejsce na $28/3$ spódnic w modelu ciągłym.
+Ponieważ spódnice dają więcej z metra, jest to najlepszy plan ciągły
+w tej grupie. Jego zysk $70\cdot68+60\cdot28/3=5320$ zł wciąż
+przekracza 5310 zł.
+
+Dzielimy więc drugą grupę według liczby spódnic. Przy $x_2\ge10$
+brakuje tkaniny. Przy $x_2\le9$ mamy $x_1\le(150-1{,}5x_2)/2$,
+a stąd $z\le5250+7{,}5x_2\le5317{,}5$. Dla dokładnie 9 spódnic
+zmieści się najwyżej 68 par spodni, co daje 5300 zł. Dla $x_2\le8$
+ta sama granica spada do 5310 zł. Żadna grupa nie poprawia naszego planu.
+
+\noindent\textbf{Jak zapisać ten rachunek dla dowolnego zadania?}
+W drzewie podziału węzeł oznacza grupę planów spełniających dotychczasowe
+ograniczenia. W korzeniu są wszystkie plany. Dla maksymalizacji
+oznaczmy przez $L$ wartość najlepszego znalezionego planu dopuszczalnego
+w zadaniu wyjściowym. Zanim go znajdziemy, przyjmujemy $L=-\infty$.
+Granica $L$ jest wspólna dla całego drzewa, a granicę górną $U$
+liczymy osobno w każdym węźle.
 
 Rozwiązujemy relaksację w bieżącym węźle. Zakładamy, że funkcja celu
 jest ograniczona z góry na zbiorze dopuszczalnym relaksacji w korzeniu.
@@ -109,13 +142,17 @@ Wyznaczyć maksimum $z=10x_1+9x_2$ przy ograniczeniach
 \end{przyklad}
 
 \noindent\emph{Rozwiązanie.}
-Dla ustalonego $x_2$ wybieramy największe możliwe $x_1$. W relaksacji
+Dla ustalonego $x_2$ zysk rośnie wraz z $x_1$. Pierwsze ograniczenie
+daje górną granicę $x_1$, drugie daje dolną. Aby można było wybrać
+$x_1$, dolna granica nie może przekraczać górnej. Stąd
 \[
-  \frac45x_2\le x_1\le 6-\frac67x_2,
-  \qquad 0\le x_2\le\frac{105}{29}.
+ \frac45x_2\le 6-\frac67x_2
+ \quad\Longleftrightarrow\quad 58x_2\le210
+ \quad\Longleftrightarrow\quad x_2\le\frac{105}{29}.
 \]
-Na prawej krawędzi trójkąta mamy $z=60+\frac37x_2$, a więc maksimum
-relaksacji przypada w punkcie
+Biorąc $x_1=6-\frac67x_2$, otrzymujemy
+$z=10(6-\frac67x_2)+9x_2=60+\frac37x_2$.
+Wybieramy największe dopuszczalne $x_2$. Daje to
 \[
   P=\left(\frac{84}{29},\frac{105}{29}\right),
   \qquad z(P)=\frac{1785}{29}.
@@ -132,13 +169,14 @@ Pierwsze ograniczenie wymagałoby wówczas $45\le 42$.
   \label{rys:plc-krata}
 \end{figure}
 
-Znamy już punkt dopuszczalny $C=(6,0)$ o wartości $60$.
-Dzielimy zadanie względem $x_2$. Gałąź $x_2\ge4$ jest pusta,
-zaś przy $x_2\le3$ optimum relaksacji wynosi
+Punkt $C=(6,0)$ jest dopuszczalny i daje $L=60$. Całkowite $x_2$
+nie przekracza $3$, bo $105/29<4$. Odrzucamy gałąź $x_2\ge4$.
+W gałęzi $x_2\le3$ podstawiamy $3$ do wzorów na $x_1$ i $z$.
 \[
   z(M)=\frac{429}{7},\qquad M=\left(\frac{24}7,3\right).
 \]
-Dzielimy tę drugą gałąź względem $x_1$.
+Wartość $429/7$ przekracza $60$. Ponieważ $3<24/7<4$, dzielimy
+tę gałąź względem $x_1$.
 \begin{enumerate}
   \item Przy $x_1\le3$ i $x_2\le3$ mamy $z\le57$.
     Równość zachodzi dla $(3,3)$. Zamykamy węzeł.
@@ -149,12 +187,27 @@ Dzielimy tę drugą gałąź względem $x_1$.
     a jego wartość to $426/7$. W zadaniu całkowitoliczbowym
     $z\le\lfloor426/7\rfloor=60$.
 \end{enumerate}
+Zestawmy wyniki. Każdy punkt całkowity trafia do jednej z poniższych
+grup. W ostatniej kolumnie korzystamy z całkowitości wartości celu.
+\begin{center}
+\begin{tabular}{@{}lrr@{}}
+ \toprule
+ Warunki dodatkowe & Granica z relaksacji & Granica dla PLC\\
+ \midrule
+ $x_2\ge4$ & brak punktów & brak punktów\\
+ $x_2\le3,\ x_1\le3$ & $57$ & $57$\\
+ $x_2=3,\ x_1\ge4$ & brak punktów & brak punktów\\
+ $x_2\le2,\ x_1\ge4$ & $426/7$ & $60$\\
+ \bottomrule
+\end{tabular}
+\end{center}
 Wynik $60$ jest zatem optymalny. Jest też tylko jeden punkt, który
 go daje. Z równania $10x_1+9x_2=60$ wynika, że $x_2$ jest wielokrotnością
 $10$, a wiemy już, że $0\le x_2\le3$. Stąd $x_2=0$ i $x_1=6$.
 Żadne zaokrąglenie obu współrzędnych $P$ w górę lub w dół nie da tego
 punktu.
 
+\newpage
 \begin{przyklad}
 \label{prz:plc-podzial}
 Wyznaczyć maksimum $z=3x_1+x_2$ przy ograniczeniach
@@ -165,7 +218,8 @@ Wyznaczyć maksimum $z=3x_1+x_2$ przy ograniczeniach
 \end{przyklad}
 
 \noindent\emph{Rozwiązanie.}
-Podwajamy pierwszą nierówność i dodajemy drugą. Dostajemy
+Chcemy usunąć $x_2$. W ograniczeniach ma współczynniki $2$ i $-4$,
+więc podwajamy pierwszą nierówność i dodajemy drugą. Dostajemy
 \[
   5x_1\le28,\qquad
   z\le3x_1+\frac{8-x_1}{2}=\frac52x_1+4\le18.
